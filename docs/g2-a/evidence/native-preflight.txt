@@ -1,0 +1,33 @@
+Sanitized G2-A evidence, Linux x86_64, overlayfs
+Base 2797832f76e4c63a6bdc43e1191803668d350888
+Node v24.22.3, npm 11.19.1, Firebase CLI 16.0.1
+Oracle JDK 25.0.5.1 archive SHA-256 (matched official checksum):
+3d40d69461200594380ac84c17be6224539022028730cffe043ac70c41ffd1d5
+
+Official JAR URL
+https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.23.0.jar
+Direct HEAD via configured proxy: CONNECT tunnel failed, response 403
+Firebase CLI setup:emulators:firestore exit 1
+  firestore: downloading cloud-firestore-emulator-v1.23.0.jar...
+  Error: Failed to make request to [official JAR URL above]
+Firebase CLI emulators:start with JDK 25, loopback configuration, isolated demo ID, exit 1
+  Detected demo project ID "demo-guardian-<nonce>"
+  firestore: downloading cloud-firestore-emulator-v1.23.0.jar...
+  Shutting down emulators.
+  Error: Failed to make request to [official JAR URL above]
+Firebase CLI emulators:start with OpenJDK 21, exit 1
+  Error: firebase-tools no longer supports Java version before 25. Please install a JDK at version 25 or above to get a compatible runtime.
+Export without a running emulator, exit 1
+  Error: Did not find any running emulators for project demo-guardian-<nonce>.
+  Export directory absent.
+
+Alternative official acquisition examined but not used
+Cloud SDK component URL:
+https://dl.google.com/dl/cloudsdk/channels/rapid/components/google-cloud-sdk-cloud-firestore-emulator-20261030071842.tar.gz
+Archive SHA-256 (matched official component metadata):
+f92f5fc07cc2d7e1f1e11045ee2b3908d3401c45aaed2ea6bd50b0a9898b6f3b
+Extracted Cloud SDK JAR: 78,322,114 bytes
+b78d94625c055f3598a0117f1151487366e74eb9ce27d69068a78e8871012f99
+Firebase CLI expected JAR: 139,904,327 bytes
+05fc86a1b77fd2c2cb145b54a23755a48fdd990699aff2916b8d560bff55867a
+The test harness rejected the Cloud SDK JAR by its exact size/digest gate.
