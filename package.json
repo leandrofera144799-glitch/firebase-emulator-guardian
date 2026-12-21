@@ -1,0 +1,30 @@
+{
+  "name": "firebase-emulator-guardian",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local snapshot tooling for the official Firebase Emulator Suite",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leandrofera144799-glitch/firebase-emulator-guardian.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": "24.x || 26.x"
+  },
+  "bin": {
+    "firebase-emulator-guardian": "./dist/cli/bin.js"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "tsc --project tsconfig.json && node --input-type=module -e \"import { chmodSync } from 'node:fs'; chmodSync('dist/cli/bin.js', 0o755);\"",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}
