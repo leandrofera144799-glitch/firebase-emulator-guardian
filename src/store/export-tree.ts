@@ -29,8 +29,10 @@ const chunkSize = 64 * 1024;
 export async function scanExport(
   root: Directory,
   check: () => void = () => {},
+  publishedInventory?: readonly InventoryEntry[],
 ): Promise<ExportTree> {
   const directories = new Map<string, Directory>();
+  const emptyDirectories = new Set<string>();
   const files: TreeFile[] = [];
   let bytes = 0n;
 
@@ -56,7 +58,9 @@ export async function scanExport(
         if (!prefix && entry.name !== FIREBASE_FORMAT.firestorePath) {
           throw new GuardianError('FIREBASE_METADATA_INVALID');
         }
-        await walk(await openChildDirectory(directory, entry.name), path + '/');
+        const child = await openChildDirectory(directory, entry.name);
+        requireUnchanged(stats, child.stats);
+        await walk(child, path + '/');
       } else {
         if (!stats.isFile() || stats.nlink !== 1n) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
         if (!prefix && entry.name !== FIREBASE_FORMAT.envelopePath) {
@@ -70,13 +74,29 @@ export async function scanExport(
       }
     }
     requireUnchanged(initial, await assertDirectory(directory));
-    // The V1 file inventory cannot bind an empty directory to the snapshot.
-    if (prefix && firstFile === files.length) throw new GuardianError('FIREBASE_METADATA_INVALID');
+    if (prefix && firstFile === files.length) {
+      if (!publishedInventory) throw new GuardianError('FIREBASE_METADATA_INVALID');
+      emptyDirectories.add(prefix);
+    }
   }
 
   await walk(root, '');
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
-  return { root, directories, files };
+  const tree = { root, directories, files };
+  if (publishedInventory && emptyDirectories.size) {
+    // An empty directory can be investigated only if it is an exact ancestor of an inventoried file.
+    // Directories with observed files are covered by the exact file-inventory comparison.
+    for (const { path } of publishedInventory) {
+      for (let slash = path.indexOf('/'); slash !== -1; slash = path.indexOf('/', slash + 1)) {
+        emptyDirectories.delete(path.slice(0, slash + 1));
+      }
+    }
+    if (emptyDirectories.size) {
+      await assertExportUnchanged(tree, check);
+      throw new GuardianError('FIREBASE_METADATA_INVALID');
+    }
+  }
+  return tree;
 }
 
 export async function assertExportUnchanged(tree: ExportTree, check: () => void): Promise<void> {

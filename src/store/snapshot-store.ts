@@ -140,6 +140,7 @@ async function checkSnapshot(
   snapshot: Directory,
   onChunk: () => void | Promise<void>,
   check: () => void,
+  location: 'staged' | 'published',
 ) {
   const before = await assertDirectory(snapshot);
   const names = await inspectDirectoryNames(snapshot, [manifestName, exportName]);
@@ -153,21 +154,20 @@ async function checkSnapshot(
     throw new GuardianError('INVENTORY_MISMATCH');
   }
   const exported = await openChildDirectory(snapshot, exportName);
-  const tree = await scanExport(exported, check);
+  const tree = await scanExport(exported, check, location === 'published' ? manifest.files : undefined);
   let files: readonly InventoryEntry[];
   try {
+    // Keep missing Firebase metadata ahead of a mismatch in the file inventory.
     await validateFirebaseExport(exported.path);
     files = await hashExport(tree, onChunk, check);
   } catch (error) {
     if (error instanceof GuardianError && (error.code === 'FIREBASE_METADATA_MISSING'
       || error.code === 'FIREBASE_BINARY_METADATA_MISSING' || error.code === 'INVENTORY_MISMATCH')) {
-      // Distinguish an incomplete export from a file that vanished after the scan.
-      await assertExportUnchanged(tree, check);
+      // Classify the loss only while the scanned tree and its manifest are still current.
+      await assertVerifiedContents();
     }
     throw error;
   }
-  requireMatchingInventory(manifest.files, files);
-
   async function assertVerifiedContents(): Promise<void> {
     await assertExportUnchanged(tree, check);
     const reread = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
@@ -176,6 +176,7 @@ async function checkSnapshot(
     requireUnchanged(before, await assertDirectory(snapshot));
   }
   await assertVerifiedContents();
+  requireMatchingInventory(manifest.files, files);
   return { manifest, tree, assertVerifiedContents };
 }
 
@@ -193,7 +194,7 @@ export async function verifyPublishedSnapshot(rootPath: string, snapshotId: stri
       if (!published && names.has(snapshotsName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
       const snapshot = published && await findPublishedDirectory(published, snapshotId);
       if (!snapshot) throw new GuardianError('SNAPSHOT_MISSING');
-      const { manifest } = await checkSnapshot(snapshot, () => {}, () => {});
+      const { manifest } = await checkSnapshot(snapshot, () => {}, () => {}, 'published');
       if (manifest.snapshotId !== snapshotId) throw new GuardianError('MANIFEST_INVALID');
       return manifest;
     } catch (error) {
@@ -309,7 +310,7 @@ export async function publishSnapshot(
     });
 
     await at('verify');
-    const verified = await checkSnapshot(prepared, () => at('verify-chunk'), checkCancellation);
+    const verified = await checkSnapshot(prepared, () => at('verify-chunk'), checkCancellation, 'staged');
     if (JSON.stringify(verified.manifest) !== JSON.stringify(manifest)) {
       throw new GuardianError('INVENTORY_MISMATCH');
     }
