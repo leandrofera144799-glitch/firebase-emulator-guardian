@@ -18,6 +18,10 @@ interface Output {
   stderr: (text: string) => void;
 }
 
+export function formatDiagnostic(error: GuardianError): string {
+  return error.code + ': ' + error.message + '\n';
+}
+
 export function runCli(args: readonly string[], packageVersion: () => string, output: Output): ExitCode {
   try {
     const command = parseArguments(args);
@@ -25,7 +29,7 @@ export function runCli(args: readonly string[], packageVersion: () => string, ou
     return EXIT.success;
   } catch (error) {
     const diagnostic = error instanceof GuardianError ? error : new GuardianError('INTERNAL_ERROR');
-    output.stderr(diagnostic.code + ': ' + diagnostic.message + '\n');
+    output.stderr(formatDiagnostic(diagnostic));
     return diagnostic.exitCode;
   }
 }

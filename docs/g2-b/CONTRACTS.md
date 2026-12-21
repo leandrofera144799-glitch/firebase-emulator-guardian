@@ -8,6 +8,12 @@ token. Successful output goes to stdout with exit 0. Rejected input emits one
 English diagnostic with a stable code on stderr, leaves stdout empty and
 exits 2. The command name or argument contents are kept out of diagnostics.
 
+An output write failure, including an asynchronously reported closed pipe,
+sets exit 6. A stdout failure emits one sanitized `IO_FAILED` diagnostic
+when stderr is writable. A stderr failure sets exit 6 without another
+diagnostic attempt. Exit uses Node's normal stream lifecycle so healthy
+output can drain. An unused output stream does not affect the command.
+
 The commands and JSON result envelope in the [G1 CLI design](../architecture/CLI-DESIGN.md)
 are the planned operational interface. The configuration, Firebase metadata
 and manifest validators below are internal TypeScript APIs.
@@ -52,6 +58,8 @@ segments illustrated in the G1 CLI design for this implementation. A
 configuration path must not overlap either target. The Firebase configuration
 and backup root must not overlap, including under ASCII case folding. Root
 ownership and actual layout of those two targets are G2-C integration gates.
+
+The JSON token for `schemaVersion` must be exactly `1`.
 
 ## Firebase export envelope
 
@@ -106,6 +114,21 @@ order. Duplicate paths, case aliases in any path component and file/directory
 conflicts are rejected. The inventory includes both nonempty metadata files.
 Other entries belong under `firestore_export/`. The snapshot's
 `manifest.json` sits beside `export/` outside this inventory.
+
+In the Guardian manifest JSON, `schemaVersion` must use the token `1`.
+`bytes` uses `0` or an unsigned decimal integer beginning with `1`–`9`.
+Signs, fractional parts and exponents are rejected, even when they would
+decode to a safe integer. Tokens may represent values up to
+`9007199254740991` at the JSON boundary. The lower 1 TiB aggregate limit
+still applies to the inventory. These token rules apply to Guardian
+configuration and manifest fields. The pinned Firebase envelope keeps its
+own schema.
+
+In-memory schema validators accept ordinary objects whose prototype is
+`Object.prototype` and whose exact required own keys are enumerable string
+data properties. Unknown keys, hidden properties, symbol keys and accessors
+are rejected. Inspection of property descriptors avoids invoking getters on
+ordinary objects. Arbitrary proxies are outside this contract.
 
 `validateInventory(value)` validates and copies ordered entries.
 `requireMatchingInventory(expected, observed)` takes validated inventories

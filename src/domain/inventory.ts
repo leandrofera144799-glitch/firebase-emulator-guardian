@@ -43,7 +43,7 @@ export function validateInventory(value: unknown): readonly InventoryEntry[] {
     const { bytes, sha256 } = file;
     if (
       path <= previous
-      || typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes < 0
+      || typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes < 0 || Object.is(bytes, -0)
       || typeof sha256 !== 'string' || sha256.length !== 64 || /[^0-9a-f]/.test(sha256)
     ) {
       throw new GuardianError('MANIFEST_INVALID');

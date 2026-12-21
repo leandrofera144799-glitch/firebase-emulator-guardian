@@ -93,5 +93,5 @@ export function validateManifest(value: unknown): SnapshotManifestV1 {
 }
 
 export function parseManifest(bytes: Uint8Array): SnapshotManifestV1 {
-  return validateManifest(boundedJson(bytes, LIMITS.manifestBytes, invalid));
+  return validateManifest(boundedJson(bytes, LIMITS.manifestBytes, invalid, ['schemaVersion', 'bytes']));
 }

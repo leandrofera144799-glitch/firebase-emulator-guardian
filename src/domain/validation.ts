@@ -8,8 +8,11 @@ export function strictObject(
   if (
     typeof value !== 'object' || value === null
     || Object.getPrototypeOf(value) !== Object.prototype
-    || Object.keys(value).length !== keys.length
-    || keys.some((key) => !Object.hasOwn(value, key))
+    || Reflect.ownKeys(value).length !== keys.length
+    || keys.some((key) => {
+      const descriptor = Object.getOwnPropertyDescriptor(value, key);
+      return !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value');
+    })
   ) {
     throw new GuardianError(errorCode);
   }

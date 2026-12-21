@@ -20,7 +20,21 @@ function checkJsonStructure(text: string, invalid: ErrorCode): void {
   }
 }
 
-export function boundedJson(bytes: Uint8Array, maxBytes: number, invalid: ErrorCode): unknown {
+const maxSafeIntegerToken = String(Number.MAX_SAFE_INTEGER);
+
+function canonicalUnsignedInteger(source: string | undefined): boolean {
+  return source !== undefined
+    && source.length <= maxSafeIntegerToken.length
+    && /^(?:0|[1-9][0-9]*)$/.test(source)
+    && (source.length < maxSafeIntegerToken.length || source <= maxSafeIntegerToken);
+}
+
+export function boundedJson(
+  bytes: Uint8Array,
+  maxBytes: number,
+  invalid: ErrorCode,
+  integerFields: readonly string[] = [],
+): unknown {
   if (bytes.byteLength > maxBytes) throw new GuardianError('INPUT_LIMIT_EXCEEDED');
   let text: string;
   let value: unknown;
@@ -31,5 +45,14 @@ export function boundedJson(bytes: Uint8Array, maxBytes: number, invalid: ErrorC
     throw new GuardianError(invalid);
   }
   checkJsonStructure(text, invalid);
-  return value;
+  if (integerFields.length === 0) return value;
+
+  // Bound depth before invoking the recursive native reviver. Its source token
+  // retains the digits that conversion to Number can round away.
+  return JSON.parse(text, (key: string, parsed: unknown, context?: { source?: string }) => {
+    if (typeof parsed === 'number' && integerFields.includes(key) && !canonicalUnsignedInteger(context?.source)) {
+      throw new GuardianError(invalid);
+    }
+    return parsed;
+  }) as unknown;
 }

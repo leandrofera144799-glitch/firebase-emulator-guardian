@@ -28,7 +28,7 @@ export async function loadConfig(
   configPath: string = 'guardian.json',
 ): Promise<{ readonly config: GuardianConfigV1; readonly directory: string }> {
   const file = await readRootedFile(workspaceRoot, configPath, LIMITS.configBytes, 'CONFIG_MISSING');
-  const config = validateConfig(boundedJson(file.bytes, LIMITS.configBytes, 'CONFIG_INVALID'));
+  const config = validateConfig(boundedJson(file.bytes, LIMITS.configBytes, 'CONFIG_INVALID', ['schemaVersion']));
   const name = relativePath(basename(file.path));
   if (pathsOverlap(name, config.firebaseConfig) || pathsOverlap(name, config.backupRoot)) {
     throw new GuardianError('CONFIG_INVALID');
