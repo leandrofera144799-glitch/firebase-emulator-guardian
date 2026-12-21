@@ -40,8 +40,8 @@ export async function scanExport(
     if (directories.size === 1 + LIMITS.inventoryFiles * (LIMITS.pathDepth - 1)) {
       throw new GuardianError('INPUT_LIMIT_EXCEEDED');
     }
-    const initial = await assertDirectory(directory);
-    directories.set(prefix, { path: directory.path, stats: initial });
+    requireUnchanged(directory.stats, await assertDirectory(directory));
+    directories.set(prefix, directory);
     const names = new Set<string>();
     const firstFile = files.length;
     for await (const entry of await opendir(directory.path)) {
@@ -73,7 +73,7 @@ export async function scanExport(
         files.push({ path, stats });
       }
     }
-    requireUnchanged(initial, await assertDirectory(directory));
+    requireUnchanged(directory.stats, await assertDirectory(directory));
     if (prefix && firstFile === files.length) {
       if (!publishedInventory) throw new GuardianError('FIREBASE_METADATA_INVALID');
       emptyDirectories.add(prefix);

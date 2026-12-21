@@ -143,6 +143,7 @@ async function checkSnapshot(
   location: 'staged' | 'published',
 ) {
   const before = await assertDirectory(snapshot);
+  if (location === 'published') requireUnchanged(snapshot.stats, before);
   const names = await inspectDirectoryNames(snapshot, [manifestName, exportName]);
   requireUnchanged(before, await assertDirectory(snapshot));
   if (!names.has(manifestName)) throw new GuardianError('MANIFEST_INVALID');
@@ -291,7 +292,9 @@ export async function publishSnapshot(
       (handle) => flushFile(handle, 'copy'), checkCancellation);
 
     await at('hash');
-    const files = await hashExport(await scanExport(exported, checkCancellation), () => at('hash-chunk'), checkCancellation);
+    // Copy populated the directory after its creation. Observe the same directory before scanning the copied export.
+    const copiedExport = { path: exported.path, stats: await assertDirectory(exported) };
+    const files = await hashExport(await scanExport(copiedExport, checkCancellation), () => at('hash-chunk'), checkCancellation);
     requireMatchingInventory(copied, files);
     const completedAt = new Date().toISOString();
     const id = completedAt.slice(0, 19).replaceAll(/[-:]/g, '') + 'Z-' + randomBytes(8).toString('hex');
