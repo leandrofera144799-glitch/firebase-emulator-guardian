@@ -92,12 +92,19 @@ export async function createDirectory(parent: Directory, name: string): Promise<
   return openChildDirectory(parent, name);
 }
 
-export async function requireDirectoryNames(directory: Directory, names: readonly string[]): Promise<void> {
+export async function inspectDirectoryNames(directory: Directory, names: readonly string[]): Promise<ReadonlySet<string>> {
   const before = await assertDirectory(directory);
+  const observed = new Set<string>();
   for await (const entry of await opendir(directory.path)) {
     if (!names.includes(entry.name)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+    observed.add(entry.name);
   }
   requireUnchanged(before, await assertDirectory(directory));
+  return observed;
+}
+
+export async function requireDirectoryNames(directory: Directory, names: readonly string[]): Promise<void> {
+  await inspectDirectoryNames(directory, names);
 }
 
 export async function syncDirectory(directory: Directory): Promise<void> {

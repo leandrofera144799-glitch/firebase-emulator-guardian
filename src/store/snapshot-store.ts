@@ -3,12 +3,12 @@ import { lstat, opendir, readFile, rename, type FileHandle } from 'node:fs/promi
 import { dirname, isAbsolute, relative, sep } from 'node:path';
 import { validateFirebaseExport } from '../adapters/firebase/export-metadata.ts';
 import { GuardianError, type ErrorCode } from '../domain/errors.ts';
-import { requireMatchingInventory } from '../domain/inventory.ts';
+import { requireMatchingInventory, type InventoryEntry } from '../domain/inventory.ts';
 import { LIMITS } from '../domain/limits.ts';
 import { isSnapshotId, parseManifest, validateManifest, type SnapshotManifestV1 } from '../domain/manifest.ts';
 import { demoProjectId, strictObject } from '../domain/validation.ts';
 import {
-  assertDirectory, childPath, createDirectory, errno, filesystemError, openChildDirectory,
+  assertDirectory, childPath, createDirectory, errno, filesystemError, inspectDirectoryNames, openChildDirectory,
   openPrivateDirectory, requireAbsolute, requireDirectoryNames, requireUnchanged, sameIdentity, statIfPresent, syncDirectory,
   type Directory,
 } from '../filesystem/rooted-directory.ts';
@@ -59,6 +59,17 @@ export type SnapshotResult =
 
 class DestinationExists extends GuardianError {
   constructor() { super('IO_FAILED'); }
+}
+
+/** A verification error followed by an unconfirmed lease release. */
+export class SnapshotVerificationReleaseError extends StoreLocked {
+  readonly verification: Pick<GuardianError, 'code' | 'exitCode'>;
+
+  constructor(primary: GuardianError) {
+    super('unconfirmed');
+    this.verification = { code: primary.code, exitCode: primary.exitCode };
+    delete this.stack;
+  }
 }
 
 function issue(step: OperationStep, error: unknown): StoreIssue {
@@ -112,24 +123,54 @@ async function requireVacant(parent: Directory, id: string): Promise<void> {
   await assertDirectory(parent);
 }
 
+async function findPublishedDirectory(parent: Directory, name: string): Promise<Directory | undefined> {
+  requireUnchanged(parent.stats, await assertDirectory(parent));
+  const observed = await statIfPresent(childPath(parent, name));
+  let directory: Directory | undefined;
+  if (observed) {
+    directory = await openChildDirectory(parent, name);
+    requireUnchanged(observed, directory.stats);
+  }
+  // Only the direct lookup can establish absence, and only under the same stable parent.
+  requireUnchanged(parent.stats, await assertDirectory(parent));
+  return directory;
+}
+
 async function checkSnapshot(
   snapshot: Directory,
   onChunk: () => void | Promise<void>,
   check: () => void,
 ) {
   const before = await assertDirectory(snapshot);
-  await requireDirectoryNames(snapshot, [manifestName, exportName]);
-  const { bytes, path } = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'MANIFEST_INVALID');
+  const names = await inspectDirectoryNames(snapshot, [manifestName, exportName]);
+  requireUnchanged(before, await assertDirectory(snapshot));
+  if (!names.has(manifestName)) throw new GuardianError('MANIFEST_INVALID');
+  const { bytes, path } = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
   const start = await lstat(path, { bigint: true });
   const manifest = parseManifest(bytes);
+  if (!names.has(exportName)) {
+    requireUnchanged(before, await assertDirectory(snapshot));
+    throw new GuardianError('INVENTORY_MISMATCH');
+  }
   const exported = await openChildDirectory(snapshot, exportName);
   const tree = await scanExport(exported, check);
-  await validateFirebaseExport(exported.path);
-  requireMatchingInventory(manifest.files, await hashExport(tree, onChunk, check));
+  let files: readonly InventoryEntry[];
+  try {
+    await validateFirebaseExport(exported.path);
+    files = await hashExport(tree, onChunk, check);
+  } catch (error) {
+    if (error instanceof GuardianError && (error.code === 'FIREBASE_METADATA_MISSING'
+      || error.code === 'FIREBASE_BINARY_METADATA_MISSING' || error.code === 'INVENTORY_MISMATCH')) {
+      // Distinguish an incomplete export from a file that vanished after the scan.
+      await assertExportUnchanged(tree, check);
+    }
+    throw error;
+  }
+  requireMatchingInventory(manifest.files, files);
 
   async function assertVerifiedContents(): Promise<void> {
     await assertExportUnchanged(tree, check);
-    const reread = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'MANIFEST_INVALID');
+    const reread = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
     requireUnchanged(start, await lstat(path, { bigint: true }));
     if (!Buffer.from(bytes).equals(reread.bytes)) throw new GuardianError('INVENTORY_MISMATCH');
     requireUnchanged(before, await assertDirectory(snapshot));
@@ -144,18 +185,31 @@ export async function verifyPublishedSnapshot(rootPath: string, snapshotId: stri
   try {
     const root = await openPrivateDirectory(rootPath);
     const lease = await acquireStoreLock(root);
+    let primary: GuardianError | undefined;
     try {
-      await requireDirectoryNames(root, [lockName, snapshotsName, stagingName]);
-      const published = await openChildDirectory(root, snapshotsName);
-      const snapshot = await openChildDirectory(published, snapshotId);
+      const lockedRoot = { path: root.path, stats: await assertDirectory(root) };
+      const names = await inspectDirectoryNames(lockedRoot, [lockName, snapshotsName, stagingName]);
+      const published = await findPublishedDirectory(lockedRoot, snapshotsName);
+      if (!published && names.has(snapshotsName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+      const snapshot = published && await findPublishedDirectory(published, snapshotId);
+      if (!snapshot) throw new GuardianError('SNAPSHOT_MISSING');
       const { manifest } = await checkSnapshot(snapshot, () => {}, () => {});
       if (manifest.snapshotId !== snapshotId) throw new GuardianError('MANIFEST_INVALID');
       return manifest;
+    } catch (error) {
+      primary = filesystemError(error, 'UNSAFE_FILESYSTEM_ENTRY');
+      throw primary;
     } finally {
-      await lease.release();
+      try {
+        await lease.release();
+      } catch (error) {
+        // StoreLease reports any failed release as STORE_LOCKED with unconfirmed ownership.
+        if (primary) throw new SnapshotVerificationReleaseError(primary);
+        throw error;
+      }
     }
   } catch (error) {
-    throw filesystemError(error, 'SNAPSHOT_MISSING');
+    throw filesystemError(error);
   }
 }
 
