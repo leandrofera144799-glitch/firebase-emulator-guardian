@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { lstat, opendir, readFile, rename, type FileHandle } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, sep } from 'node:path';
 import { validateFirebaseExport } from '../adapters/firebase/export-metadata.ts';
-import { GuardianError, type ErrorCode } from '../domain/errors.ts';
+import { GuardianError, type ErrorCode, type ExitCode } from '../domain/errors.ts';
 import { requireMatchingInventory, type InventoryEntry } from '../domain/inventory.ts';
 import { LIMITS } from '../domain/limits.ts';
 import { isSnapshotId, parseManifest, validateManifest, type SnapshotManifestV1 } from '../domain/manifest.ts';
@@ -14,7 +14,7 @@ import {
 } from '../filesystem/rooted-directory.ts';
 import { readRootedFile } from '../filesystem/rooted-file.ts';
 import { assertExportUnchanged, copyExport, hashExport, scanExport, StagingJournal } from './export-tree.ts';
-import { acquireStoreLock, lockName, StoreLocked, type StoreLease } from './lock.ts';
+import { acquireStoreLock, inspectStoreLock, lockName, StoreLocked, type StoreLease } from './lock.ts';
 
 const stagingName = 'staging';
 const snapshotsName = 'snapshots';
@@ -25,7 +25,7 @@ export interface SnapshotRequest {
   readonly storeRoot: string;
   readonly exportRoot: string;
   readonly projectId: string;
-  // These versions describe the completed source export and must be observed by the caller.
+  // Describe the completed source export using evidence supplied by the caller.
   readonly sourceProducer: Pick<SnapshotManifestV1['producer'],
     'javaVersion' | 'firebaseCliVersion' | 'firestoreEmulatorVersion'>;
   readonly signal?: AbortSignal;
@@ -90,7 +90,8 @@ function nested(parent: string, child: string): boolean {
   return suffix === '' || (!isAbsolute(suffix) && suffix !== '..' && !suffix.startsWith('..' + sep));
 }
 
-async function rejectOverlap(first: Directory, second: Directory): Promise<void> {
+export async function rejectOverlap(first: Directory, second: Directory): Promise<void> {
+  if (nested(first.path, second.path) || nested(second.path, first.path)) throw new GuardianError('UNSAFE_PATH');
   // Also catch an observable alias of either root in the other root's ancestor chain.
   for (const [root, child] of [[first, second], [second, first]] as const) {
     let path = child.path;
@@ -136,10 +137,8 @@ async function findPublishedDirectory(parent: Directory, name: string): Promise<
   return directory;
 }
 
-async function checkSnapshot(
+async function readSnapshotHeader(
   snapshot: Directory,
-  onChunk: () => void | Promise<void>,
-  check: () => void,
   location: 'staged' | 'published',
 ) {
   const before = await assertDirectory(snapshot);
@@ -147,14 +146,31 @@ async function checkSnapshot(
   const names = await inspectDirectoryNames(snapshot, [manifestName, exportName]);
   requireUnchanged(before, await assertDirectory(snapshot));
   if (!names.has(manifestName)) throw new GuardianError('MANIFEST_INVALID');
-  const { bytes, path } = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
-  const start = await lstat(path, { bigint: true });
+  const manifestPath = childPath(snapshot, manifestName);
+  const start = await lstat(manifestPath, { bigint: true });
+  const { bytes } = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
+  requireUnchanged(start, await lstat(manifestPath, { bigint: true }));
   const manifest = parseManifest(bytes);
   if (!names.has(exportName)) {
     requireUnchanged(before, await assertDirectory(snapshot));
     throw new GuardianError('INVENTORY_MISMATCH');
   }
   const exported = await openChildDirectory(snapshot, exportName);
+  async function assertHeaderUnchanged(): Promise<void> {
+    requireUnchanged(before, await assertDirectory(snapshot));
+    requireUnchanged(start, await lstat(manifestPath, { bigint: true }));
+    requireUnchanged(exported.stats, await assertDirectory(exported));
+  }
+  return { manifest, exported, bytes, assertHeaderUnchanged };
+}
+
+async function checkSnapshot(
+  snapshot: Directory,
+  onChunk: () => void | Promise<void>,
+  check: () => void,
+  location: 'staged' | 'published',
+) {
+  const { manifest, exported, bytes, assertHeaderUnchanged } = await readSnapshotHeader(snapshot, location);
   const tree = await scanExport(exported, check, location === 'published' ? manifest.files : undefined);
   let files: readonly InventoryEntry[];
   try {
@@ -172,32 +188,60 @@ async function checkSnapshot(
   async function assertVerifiedContents(): Promise<void> {
     await assertExportUnchanged(tree, check);
     const reread = await readRootedFile(snapshot.path, manifestName, LIMITS.manifestBytes, 'UNSAFE_FILESYSTEM_ENTRY');
-    requireUnchanged(start, await lstat(path, { bigint: true }));
-    if (!Buffer.from(bytes).equals(reread.bytes)) throw new GuardianError('INVENTORY_MISMATCH');
-    requireUnchanged(before, await assertDirectory(snapshot));
+    if (!Buffer.from(bytes).equals(reread.bytes)) {
+      await assertHeaderUnchanged();
+      throw new GuardianError('INVENTORY_MISMATCH');
+    }
+    await assertHeaderUnchanged();
   }
   await assertVerifiedContents();
   requireMatchingInventory(manifest.files, files);
   return { manifest, tree, assertVerifiedContents };
 }
 
-/** Structural and file-set integrity under a trusted store lock. */
-export async function verifyPublishedSnapshot(rootPath: string, snapshotId: string): Promise<SnapshotManifestV1> {
-  if (!isSnapshotId(snapshotId)) throw new GuardianError('UNSAFE_PATH');
+function cancellation(signal?: AbortSignal): () => void {
+  return () => {
+    if (signal?.aborted) throw new GuardianError('CANCELLED');
+  };
+}
+
+async function publishedDirectory(root: Directory): Promise<Directory | undefined> {
+  const observed = { path: root.path, stats: await assertDirectory(root) };
+  const names = await inspectDirectoryNames(observed, [lockName, snapshotsName, stagingName]);
+  const published = await findPublishedDirectory(observed, snapshotsName);
+  if (!published && names.has(snapshotsName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+  return published;
+}
+
+async function publishedGeneration(root: Directory, snapshotId: string): Promise<Directory> {
+  const published = await publishedDirectory(root);
+  const snapshot = published && await findPublishedDirectory(published, snapshotId);
+  if (!snapshot) throw new GuardianError('SNAPSHOT_MISSING');
+  return snapshot;
+}
+
+async function verifyUnderLease(root: Directory, snapshotId: string, check: () => void) {
+  check();
+  const snapshot = await publishedGeneration(root, snapshotId);
+  const verified = await checkSnapshot(snapshot, check, check, 'published');
+  if (verified.manifest.snapshotId !== snapshotId) throw new GuardianError('MANIFEST_INVALID');
+  check();
+  return verified;
+}
+
+async function withStoreLease<T>(
+  rootPath: string,
+  check: () => void,
+  execute: (root: Directory, lease: StoreLease) => Promise<T>,
+): Promise<T> {
   try {
+    check();
     const root = await openPrivateDirectory(rootPath);
+    check();
     const lease = await acquireStoreLock(root);
     let primary: GuardianError | undefined;
     try {
-      const lockedRoot = { path: root.path, stats: await assertDirectory(root) };
-      const names = await inspectDirectoryNames(lockedRoot, [lockName, snapshotsName, stagingName]);
-      const published = await findPublishedDirectory(lockedRoot, snapshotsName);
-      if (!published && names.has(snapshotsName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
-      const snapshot = published && await findPublishedDirectory(published, snapshotId);
-      if (!snapshot) throw new GuardianError('SNAPSHOT_MISSING');
-      const { manifest } = await checkSnapshot(snapshot, () => {}, () => {}, 'published');
-      if (manifest.snapshotId !== snapshotId) throw new GuardianError('MANIFEST_INVALID');
-      return manifest;
+      return await execute(root, lease);
     } catch (error) {
       primary = filesystemError(error, 'UNSAFE_FILESYSTEM_ENTRY');
       throw primary;
@@ -213,6 +257,249 @@ export async function verifyPublishedSnapshot(rootPath: string, snapshotId: stri
   } catch (error) {
     throw filesystemError(error);
   }
+}
+
+/** Structural and file-set integrity under a trusted store lock. */
+export async function verifyPublishedSnapshot(
+  rootPath: string,
+  snapshotId: string,
+  signal?: AbortSignal,
+): Promise<SnapshotManifestV1> {
+  if (!isSnapshotId(snapshotId)) throw new GuardianError('UNSAFE_PATH');
+  const check = cancellation(signal);
+  return withStoreLease(rootPath, check, async (root) => (await verifyUnderLease(root, snapshotId, check)).manifest);
+}
+
+async function boundedNames(directory: Directory, valid: (name: string) => boolean, limit: number, check: () => void) {
+  requireUnchanged(directory.stats, await assertDirectory(directory));
+  const names: string[] = [];
+  for await (const entry of await opendir(directory.path)) {
+    check();
+    if (!valid(entry.name)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+    if (names.length === limit) throw new GuardianError('INPUT_LIMIT_EXCEEDED');
+    names.push(entry.name);
+  }
+  requireUnchanged(directory.stats, await assertDirectory(directory));
+  return names.sort();
+}
+
+export async function listPublishedSnapshots(rootPath: string, limit: number, signal?: AbortSignal) {
+  const check = cancellation(signal);
+  return withStoreLease(rootPath, check, async (root, lease) => {
+    const opening = await assertDirectory(root);
+    const published = await publishedDirectory(root);
+    const snapshots = [];
+    const recheck: (() => Promise<void>)[] = [];
+    if (published) {
+      for (const snapshotId of await boundedNames(published, isSnapshotId, limit, check)) {
+        check();
+        const snapshot = await findPublishedDirectory(published, snapshotId);
+        if (!snapshot) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+        const { manifest, assertHeaderUnchanged } = await readSnapshotHeader(snapshot, 'published');
+        if (manifest.snapshotId !== snapshotId) throw new GuardianError('MANIFEST_INVALID');
+        snapshots.push({
+          snapshotId, completedAt: manifest.completedAt, projectId: manifest.projectId,
+          structure: 'manifest-and-layout-checked', integrity: 'not-verified', nativeRecovery: 'not-qualified',
+        });
+        recheck.push(assertHeaderUnchanged);
+      }
+      for (const assertHeaderUnchanged of recheck) {
+        check();
+        await assertHeaderUnchanged();
+      }
+      requireUnchanged(published.stats, await assertDirectory(published));
+    }
+    requireUnchanged(opening, await assertDirectory(root));
+    await lease.assertOwned();
+    check();
+    return snapshots;
+  });
+}
+
+export async function inspectStore(root: Directory, limit: number, signal?: AbortSignal) {
+  const check = cancellation(signal);
+  check();
+  const observed = { path: root.path, stats: await assertDirectory(root) };
+  const names = await inspectDirectoryNames(observed, [lockName, snapshotsName, stagingName]);
+  const lock = await inspectStoreLock(observed);
+  const staging = await findPublishedDirectory(observed, stagingName);
+  if (!staging && names.has(stagingName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+  const published = await findPublishedDirectory(observed, snapshotsName);
+  if (!published && names.has(snapshotsName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+  if (staging && published && sameIdentity(staging.stats, published.stats)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+  let pendingStages = 0;
+  if (staging) {
+    const stages = await boundedNames(staging, (name) => name.length === 32 && /^[a-f0-9]{32}$/.test(name), limit, check);
+    for (const stage of stages) {
+      check();
+      if (!await findPublishedDirectory(staging, stage)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+    }
+    pendingStages = stages.length;
+  }
+  requireUnchanged(observed.stats, await assertDirectory(observed));
+  return { lock, pendingStages, publishedNamespace: published ? 'present' : 'absent' };
+}
+
+export async function previewBackup(source: Directory, signal?: AbortSignal) {
+  const check = cancellation(signal);
+  const metadata = await validateFirebaseExport(source.path);
+  const tree = await scanExport(source, check);
+  await assertExportUnchanged(tree, check);
+  return metadata;
+}
+
+interface RestoreRequest {
+  readonly root: Directory;
+  readonly parent: Directory;
+  readonly name: string;
+  readonly snapshotId: string;
+  readonly projectId: string;
+  readonly signal?: AbortSignal;
+}
+
+type PreparationIssue = { readonly code: ErrorCode; readonly exitCode: Exclude<ExitCode, 0> };
+type PreparationStep = 'lock' | 'verify' | 'destination' | 'copy' | 'check-copy' | 'expose' | 'cleanup' | 'release';
+
+type PreparationResult = {
+  readonly status: 'not-prepared' | 'prepared' | 'inspection-required';
+  readonly preparation: 'not-prepared' | 'prepared' | 'unknown';
+  readonly lock: 'released' | 'not-acquired' | 'occupied' | 'unconfirmed' | 'retained';
+  readonly issues: readonly (PreparationIssue & { readonly step: PreparationStep })[];
+};
+
+async function restoreDestination(request: RestoreRequest): Promise<void> {
+  if (request.name !== request.name.toLowerCase()) throw new GuardianError('UNSAFE_PATH');
+  await rejectOverlap(request.root, request.parent);
+  await requireVacant(request.parent, request.name);
+}
+
+export async function previewRestore(request: RestoreRequest): Promise<void> {
+  const check = cancellation(request.signal);
+  check();
+  await restoreDestination(request);
+  const snapshot = await publishedGeneration(request.root, request.snapshotId);
+  const { manifest, exported, assertHeaderUnchanged } = await readSnapshotHeader(snapshot, 'published');
+  if (manifest.snapshotId !== request.snapshotId) throw new GuardianError('MANIFEST_INVALID');
+  if (manifest.projectId !== request.projectId) throw new GuardianError('CONFIG_INVALID');
+  await validateFirebaseExport(exported.path);
+  await assertHeaderUnchanged();
+  check();
+}
+
+/** Hold a single store lease until the prepared copy has been independently checked and exposed. */
+export async function prepareRestore(
+  request: RestoreRequest,
+  observe?: (step: PreparationStep) => void | Promise<void>,
+): Promise<PreparationResult> {
+  const check = cancellation(request.signal);
+  const journal = new StagingJournal();
+  const issues: (PreparationIssue & { step: PreparationStep })[] = [];
+  let step: PreparationStep = 'lock';
+  let lease: StoreLease | undefined;
+  let lock: PreparationResult['lock'] = 'not-acquired';
+  let preparation: PreparationResult['preparation'] = 'not-prepared';
+  let inspect = false;
+
+  async function at(next: PreparationStep): Promise<void> {
+    step = next;
+    await observe?.(next);
+    if (next !== 'cleanup' && next !== 'release') check();
+  }
+
+  function record(error: unknown): void {
+    const { code, exitCode } = filesystemError(error, 'UNSAFE_FILESYSTEM_ENTRY');
+    issues.push({ step, code, exitCode });
+  }
+
+  try {
+    await at('destination');
+    await restoreDestination(request);
+    await at('lock');
+    lease = await acquireStoreLock(request.root);
+    lock = 'retained';
+    await at('verify');
+    const verified = await verifyUnderLease(request.root, request.snapshotId, check);
+    if (verified.manifest.projectId !== request.projectId) throw new GuardianError('CONFIG_INVALID');
+
+    await at('destination');
+    await lease.assertOwned();
+    await restoreDestination(request);
+    const reservation = await journal.directory(request.parent, request.name);
+    const stage = await journal.directory(reservation, '.preparing');
+
+    await at('copy');
+    const copied = await copyExport(verified.tree, stage, journal, check, (handle) => handle.sync(), check);
+    requireMatchingInventory(verified.manifest.files, copied);
+
+    await at('check-copy');
+    const populated = { path: stage.path, stats: await assertDirectory(stage) };
+    const tree = await scanExport(populated, check);
+    await validateFirebaseExport(stage.path);
+    requireMatchingInventory(verified.manifest.files, await hashExport(tree, check, check));
+
+    await at('expose');
+    await verified.assertVerifiedContents();
+    await assertExportUnchanged(tree, check);
+    await requireVacant(reservation, exportName);
+    await lease.assertOwned();
+    const destination = childPath(reservation, exportName);
+    check();
+    try {
+      // The reservation was created exclusively. Cooperating operations cannot populate it.
+      await rename(stage.path, destination);
+    } catch (error) {
+      preparation = 'unknown';
+      try {
+        await assertDirectory(reservation);
+        const old = await statIfPresent(stage.path);
+        const current = await statIfPresent(destination);
+        if (old?.isDirectory() && sameIdentity(stage.stats, old) && (!current || !sameIdentity(stage.stats, current))) {
+          preparation = 'not-prepared';
+        }
+      } catch {
+        // Retain the reservation and lease when the rename outcome cannot be reconciled.
+      }
+      if (preparation === 'unknown') {
+        record(error);
+        return { status: 'inspection-required', preparation, lock, issues };
+      }
+      throw error;
+    }
+    preparation = 'prepared';
+  } catch (error) {
+    record(error);
+    if (error instanceof StoreLocked) lock = error.state;
+    inspect = lock === 'unconfirmed';
+  }
+
+  if (lease && !inspect) {
+    if (preparation === 'not-prepared') {
+      try {
+        await at('cleanup');
+        await lease.assertOwned();
+        await journal.clean();
+      } catch (error) {
+        record(error);
+        if (error instanceof StoreLocked) lock = error.state;
+        inspect = true;
+      }
+    }
+    // If ownership itself was lost, leave the lock and the operation's remnants for inspection.
+    if (lock !== 'unconfirmed') {
+      try {
+        await at('release');
+        await lease.release();
+        lock = 'released';
+      } catch (error) {
+        record(error);
+        lock = 'unconfirmed';
+        inspect = true;
+      }
+    }
+  }
+
+  return { status: inspect ? 'inspection-required' : preparation === 'prepared' ? 'prepared' : 'not-prepared',
+    preparation, lock, issues };
 }
 
 /**

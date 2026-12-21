@@ -4,7 +4,7 @@ import { GuardianError } from '../domain/errors.ts';
 import { readRootedFile } from '../filesystem/rooted-file.ts';
 import {
   assertDirectory, childPath, createDirectory, errno, filesystemError, openChildDirectory,
-  privateFileMode, requireDirectoryNames, type Directory,
+  privateFileMode, requireDirectoryNames, statIfPresent, type Directory,
 } from '../filesystem/rooted-directory.ts';
 
 export const lockName = '.lock';
@@ -32,6 +32,17 @@ async function readOwner(lock: Directory): Promise<string> {
   const value = Buffer.from(bytes).toString('latin1');
   if (!ownerSyntax.test(value) || bytes.length !== ownerBytes) throw new StoreLocked('unconfirmed');
   return value.slice(0, -1);
+}
+
+/** Observe the lock without acquiring it or disclosing its token. */
+export async function inspectStoreLock(root: Directory): Promise<'absent' | 'occupied' | 'unconfirmed'> {
+  if (!await statIfPresent(childPath(root, lockName))) return 'absent';
+  try {
+    await readOwner(await openChildDirectory(root, lockName));
+    return 'occupied';
+  } catch {
+    return 'unconfirmed';
+  }
 }
 
 export async function acquireStoreLock(
