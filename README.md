@@ -1,8 +1,10 @@
 # firebase-emulator-guardian
-Open-source toolkit for automated Firebase Emulator backups, safe recovery, integrity verification, and cross-platform data persistence.
+Open-source project for Firebase Emulator snapshot storage and recovery.
 
-The G2-B development build provides CLI help and version output, plus internal
-contracts for configuration, Firestore export metadata and snapshot manifests.
+The G2-C development build adds internal storage for explicitly supplied,
+completed Firestore exports. It locks the store, stages and verifies the
+export, and publishes a new generation by rename. The CLI exposes help and
+version. See the [G2-C technical report](docs/g2-c/REPORT.md).
 
 ## Development setup
 
