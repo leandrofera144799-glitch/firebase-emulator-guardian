@@ -1,5 +1,7 @@
 # G2-A compatibility spike
 
+> Historical Linux spike report at the G2-A reference commit. For the subsequent Windows manual run and independent documentary audit, see [G2-A-W Windows validation](windows/REPORT.md). Windows evidence does not clear the Linux recovery block.
+
 ## Resumo executivo
 
 **A recuperação real ficou bloqueada.** No Linux, executei o Firebase CLI 16.0.1 com Node.js 24.22.3 e JDK 25.0.5.1. O CLI reconheceu o projeto demonstrativo, passou pela checagem de Java e tentou baixar o Firestore Emulator 1.23.0. O proxy retornou HTTP 403 no domínio da distribuição oficial. Sem os bytes validados do JAR, o Firestore não iniciou e não houve exportação nem leitura após restauração.

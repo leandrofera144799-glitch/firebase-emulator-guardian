@@ -1,0 +1,31 @@
+source alias,bytes,sha256,handling
+firebase.json,331,2dfaf633a4ea0e2b72c137e99c440d549460f5bc86a6c9e5ec51a1044d329ac5,raw retained locally; hash only
+firestore-debug.log,945,b77d31ba117d5c48ba7b47887a4233cf20fdaa48bab1ef3856a9ceee415c32eb,unattributed rolling log; excluded
+firestore-import-unicode-failure.log,1378,e0400134aab130545230acd3e442923c66bd6da454819e86806d87d041d14b6b,raw retained locally; hash only
+firestore.rules,164,48a2d93e4d0716d4289c525261cb32352b46542b13dc43729787a45fc6a7d89d,raw retained locally; hash only
+snapshot-before-crash-sha256.csv,981,dcb1b2e42dc8446e47513dd6d931e7060fec272ab002462af5d8e505da03c220,raw retained locally; hash only
+snapshot-one-sha256.csv,965,27c1a736f45cecf8ed3a795388ad18b4c1458728e0517e365bb3bf4c76c66ab8,raw retained locally; hash only
+snapshot-two-sha256.csv,945,406b6e56051683103d3ef8ec24ac45fd838ee0f4f14b07cc208e77006bf142dd,raw retained locally; hash only
+negative-logs/01-empty-directory-firestore.log,7111,d2942b03e3f5464ee3cac1d3c7e9f101abb19680d2e79d81a4cc9e531a29401a,raw retained locally; hash only
+negative-logs/01-empty-directory.log,4040,b7fd853c35ac53dc2ef6de239e7457212d968066975523d49abb60ac7b12e729,identical bytes; not independent CLI evidence
+negative-logs/02-missing-json-firestore.log,7111,ee9cb05d00434a32a797d32358547ecabd75260ee985640facd952d711aba32a,raw retained locally; hash only
+negative-logs/02-missing-json-result.txt,127,2600837ef3be74958069e3f62db18c29f32c10a22d0a78ad11b5b0da31318e80,raw retained locally; hash only
+negative-logs/02-missing-json-stderr.log,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,raw retained locally; hash only
+negative-logs/02-missing-json-stdout.log,4040,b7fd853c35ac53dc2ef6de239e7457212d968066975523d49abb60ac7b12e729,identical bytes; not independent CLI evidence
+negative-logs/03-invalid-json-console.txt,759,c3fc9e79eadf867a1fa44eb77ca2298784a46b8e56b1b8299573212a1cff10f3,raw retained locally; hash only
+negative-logs/03-invalid-json-firebase-debug.log,4105,e0c1fb3d83056214087025482dec18656f9ed235d99a9362468536e819614367,raw retained locally; hash only
+negative-logs/03-invalid-json-firestore-STALE-from-control.log,695,e28d2398a2658dae46653fc17ab95e96fc4b364ba18a8932d8d72ef689c3c2ab,STALE; excluded from scenario evidence
+negative-logs/03-invalid-json-result.txt,267,313db25ef4a8e9df5dec3b980c4f13ba5f4fef2247cd0d6c939cfa6a9608f0c8,raw retained locally; hash only
+negative-logs/04-missing-binary-console.txt,1162,063b2d3dcfe404b7cf9a42d4e8684739f3f4b653345d70fac534d591cb5cc359,raw retained locally; hash only
+negative-logs/04-missing-binary-firestore.log,1359,14ce713047c55fa8958c719c23b90abc1ee522658d0124b6c756e90210b4ff88,raw retained locally; hash only
+negative-logs/04-missing-binary-result.txt,128,f35427215270a46de6405c85379d4f418ffdccce8cc48ffb1dedf7aa8ee82a0f,raw retained locally; hash only
+negative-logs/05-corrupted-binary-console.txt,1166,e0f7a1d840de63cd2384b14de97bd7d969c23d4ddde2508427a55f584d1d3051,raw retained locally; hash only
+negative-logs/05-corrupted-binary-firestore.log,1094,d04bd0fa7cfc9052f5a3ebc9ee086d5be7a95438d4566b6395ea7fcdca573b3d,raw retained locally; hash only
+negative-logs/05-corrupted-binary-result.txt,130,ddfdb6532a21d5b89977ba64b2ea179f378692e2f98f0c55835b3ffb5dc2a5d1,raw retained locally; hash only
+negative-logs/06-unknown-version-firestore.log,1072,7487b801f181d396ed7c057755d1f7793a46b0f723c1ba0fd33cdc153d1cd4dc,raw retained locally; hash only
+negative-logs/06-unknown-version-query-alpha.txt,658,295d936591f83432ab24be3f41eb98e647a61264358b791144bb292dc659ac08,raw retained locally; hash only
+negative-logs/06-unknown-version-query-beta.txt,411,262d53725cf036281ae597b8501fae422e8c870d9becb9d75f886da35cfdf95f,raw retained locally; hash only
+negative-logs/06-unknown-version-result.txt,321,61f13a18c0a79d193e2d2b054daf5d45dc2b70c5a97fe3d3615bcfc417f348cc,raw retained locally; hash only
+negative-logs/06-unknown-version-shutdown-console.txt,556,16dcd62602b90d11f6e037abd426be70fe23cf9b7028c289f55f64d020db1a02,raw retained locally; hash only
+negative-logs/06-unknown-version-start-console.txt,2031,070bc0d7d7dabdd2326596ca7c01d46963b21d48217757d1c3c258be24ac4e34,raw retained locally; hash only
+npm-audit.json,5403,4b97111f5188cae84b70e1ae31157eebfd00aa2715672c90d6c6d352a9d7ab12,raw retained locally; hash only
