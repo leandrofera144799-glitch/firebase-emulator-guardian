@@ -30,7 +30,7 @@ function utcTimestamp(value: unknown): value is string {
   return Number.isFinite(time.getTime()) && time.toISOString() === value;
 }
 
-function snapshotId(value: unknown): value is string {
+export function isSnapshotId(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   const parts = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-[0-9a-f]{16}$/.exec(value);
   if (!parts) return false;
@@ -65,7 +65,7 @@ export function validateManifest(value: unknown): SnapshotManifestV1 {
   );
   if (
     manifest.schemaVersion !== 1 || manifest.scope !== 'firestore-default-native'
-    || !snapshotId(manifest.snapshotId) || !utcTimestamp(manifest.completedAt)
+    || !isSnapshotId(manifest.snapshotId) || !utcTimestamp(manifest.completedAt)
   ) {
     throw new GuardianError(invalid);
   }
