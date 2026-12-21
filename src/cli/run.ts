@@ -51,7 +51,14 @@ function emit(command: Command, json: boolean, outcome: Outcome, output: Output)
     output.stdout(JSON.stringify({ schemaVersion: 1, command, exitCode, ...outcome }) + '\n');
   } else {
     if (outcome.result) output.stdout(JSON.stringify(outcome.result, null, 2) + '\n');
-    if (outcome.diagnostic) output.stderr(formatDiagnostic(new GuardianError(outcome.diagnostic.code)));
+    if (outcome.diagnostic) {
+      const { code, state, verification } = outcome.diagnostic;
+      const error = new GuardianError(code);
+      const details = verification && state
+        ? `exitCode: ${error.exitCode}\nstate: ${state}\nverification.code: ${verification.code}\nverification.exitCode: ${verification.exitCode}\n`
+        : '';
+      output.stderr(formatDiagnostic(error) + details);
+    }
   }
   return exitCode;
 }

@@ -141,9 +141,11 @@ export async function execute(operation: Operation, version: () => string, conte
     if (operation.command === 'doctor') return await doctor(operation.config, version, context);
     const workspace = await openPrivateDirectory(context.cwd);
     const { config, directory } = await loadConfig(workspace.path, operation.config);
+    const reserved = relativePath(recoveryDirectory);
+    const storeOverlapsRecovery = pathsOverlap(config.backupRoot, reserved);
+    if (operation.command === 'backup' && storeOverlapsRecovery) throw new GuardianError('UNSAFE_PATH');
     const base = await openPrivateDirectory(directory);
     const store = await privateChild(base, config.backupRoot);
-    const reserved = relativePath(recoveryDirectory);
     const configName = relativePath(basename(operation.config));
 
     switch (operation.command) {
@@ -208,7 +210,7 @@ export async function execute(operation: Operation, version: () => string, conte
           files: manifest.files.length, integrity: 'verified-against-manifest', nativeRecovery: 'not-qualified' } };
       }
       case 'restore': {
-        if ([config.backupRoot, config.firebaseConfig, configName].some((path) => pathsOverlap(path, reserved))) {
+        if (storeOverlapsRecovery || [config.firebaseConfig, configName].some((path) => pathsOverlap(path, reserved))) {
           throw new GuardianError('UNSAFE_PATH');
         }
         const parent = await privateChild(base, reserved);
