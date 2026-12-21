@@ -26,7 +26,9 @@ function handleOutputFailure(stream: OutputStream): void {
 
 function write(stream: OutputStream, message: string): void {
   try {
-    process[stream].write(message);
+    process[stream].write(message, (error) => {
+      if (error) handleOutputFailure(stream);
+    });
   } catch {
     handleOutputFailure(stream);
   }
@@ -35,9 +37,13 @@ function write(stream: OutputStream, message: string): void {
 process.stdout.on('error', () => handleOutputFailure('stdout'));
 process.stderr.on('error', () => handleOutputFailure('stderr'));
 
-const exitCode = runCli(process.argv.slice(2), packageVersion, {
+const controller = new AbortController();
+process.on('SIGINT', () => controller.abort());
+process.on('SIGTERM', () => controller.abort());
+
+const exitCode = await runCli(process.argv.slice(2), packageVersion, {
   stdout: (message) => write('stdout', message),
   stderr: (message) => write('stderr', message),
-});
+}, { cwd: process.cwd(), signal: controller.signal });
 // Later stream errors can supersede this result while Node drains pending writes.
 process.exitCode = outputFailed ? EXIT.failure : exitCode;
