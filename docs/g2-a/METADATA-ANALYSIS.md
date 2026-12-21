@@ -1,5 +1,7 @@
 # Metadata analysis
 
+> Historical Linux spike scope (`aab4a3712d9f4cfaae5074f54f21bbcfd328879b`). The status table below records the original Linux execution and is preserved unchanged. For the subsequent Windows manual validation of exported metadata envelopes, binary metadata integrity, and adverse metadata fixtures (missing top-level JSON silently skipped, invalid JSON rejected, missing or corrupted binary metadata rejected, and unsupported version `999.0.0` accepted), see [Windows results matrix](windows/RESULTS.md), [Windows report](windows/REPORT.md), and [Windows derived requirements](windows/REQUIREMENTS.md). Windows evidence does not clear the Linux recovery block.
+
 | Check | Status | Basis |
 | --- | --- | --- |
 | Inspect native metadata in pinned source | PASS | Firebase CLI v16.0.1 source links below. |

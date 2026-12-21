@@ -1,5 +1,7 @@
 # Failure scenarios
 
+> Historical Linux spike scope (`aab4a3712d9f4cfaae5074f54f21bbcfd328879b`). The rows below record the original Linux execution and are preserved unchanged. For the subsequent Windows manual validation (including six adversarial import fixtures with 3 PASS / 3 FAIL, Unicode path failure, global Node export failure, and post-completion interruption recovery), see [Windows results matrix](windows/RESULTS.md) and [Windows report](windows/REPORT.md). Windows evidence does not clear the Linux recovery block.
+
 A negative-control PASS means rejection was observed when expected. BLOCKED means a required prerequisite prevented the experiment. NOT_RUN means the check was outside this execution.
 
 | Scenario | Status | Result or next probe |
