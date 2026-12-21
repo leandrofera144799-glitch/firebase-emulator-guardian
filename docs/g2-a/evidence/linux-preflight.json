@@ -1,0 +1,28 @@
+{
+  "platform": "Linux",
+  "machine": "x86_64",
+  "checks": {
+    "toolchain": {
+      "status": "PASS",
+      "node": "v24.22.3",
+      "cli": "16.0.1",
+      "java": "java version \"25.0.5.1\" 2026-11-17 LTS"
+    },
+    "export_without_emulator": {
+      "status": "PASS",
+      "exit_code": 1,
+      "elapsed_s": 1.755,
+      "destination_created": false,
+      "missing_hub_diagnostic": true
+    },
+    "artifact": {
+      "status": "BLOCKED",
+      "reason": "Firebase-pinned JAR missing"
+    }
+  },
+  "child_resources": {
+    "user_s": 2.002,
+    "system_s": 1.03,
+    "max_rss_native_units": 188480
+  }
+}
