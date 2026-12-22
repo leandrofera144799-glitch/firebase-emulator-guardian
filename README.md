@@ -1,52 +1,74 @@
 # Firebase Emulator Guardian
 
-Firebase Emulator Guardian stores and verifies completed Firestore Emulator
-exports locally. The G2-D development build provides `backup`, `list`,
-`verify`, `restore` preparation and `doctor` for explicit demo projects.
-A prepared copy has been checked against its manifest. Native cold import
-and readback are separate qualification gates.
+Guardian stores and verifies completed Firestore Emulator exports locally for
+explicit demo projects. It can prepare a verified copy in a new, disposable
+directory. A successful preparation confirms the copy against its manifest
+and confirms lease release. Native import, readback and durability are
+separate results.
 
-## Development setup
+This is a private public-preview candidate. Firebase Emulator Guardian is
+independent of Google and Firebase and uses the MIT license.
+[Preview notes](docs/g3-r1/PREVIEW-NOTES.md) · [Compatibility](docs/g3-r1/COMPATIBILITY-MATRIX.md) · [Quickstart em português](docs/pt-BR/QUICKSTART.md)
 
-Use Node.js 24 and npm for the tested lane. From the checkout:
+## Install and build from a reviewed checkout
 
-```sh
+The tested lane is Node.js 24.22.3 with npm 11.19.1 on Linux. Use the lockfile.
+The synthetic example uses Node only. For real exports, use the separately
+qualified native toolchain of Firebase CLI **16.0.1**, Firestore Emulator
+**1.23.0** from the official distribution and **Java 25**. The operator
+creates a completed export and gives its path to Guardian. Guardian does
+not start Firebase, Java or an emulator. Node 26 is declared in package
+metadata and awaits qualification.
+
+~~~sh
 npm ci --ignore-scripts
 npm run build
 npm run typecheck
 npm test
-node dist/cli/bin.js --help
-node dist/cli/bin.js --version
-```
+npm run test:preview
+npm run test:package
+~~~
 
-## Manual workflow
+## Try the complete offline workflow
 
-Set the CLI path while in the checkout and switch to a private workspace.
-Use the synthetic setup in the user guide to reproduce this example without
-running any Firebase services. [English user guide](docs/g2-d/USER-GUIDE.md) · [Guia em português](docs/g2-d/USER-GUIDE-PT-BR.md)
+From the checkout, use a POSIX shell and keep the sample in a disposable
+private workspace. Its bytes exercise structural integrity, not the native
+Firestore importer.
 
-```sh
+~~~sh
 guardian="$(pwd)/dist/cli/bin.js"
-cd /path/to/private-workspace
+demo="$(node examples/synthetic/setup.mjs)"
+cd "$demo"
 node "$guardian" doctor --config=guardian.json
-node "$guardian" backup --config=guardian.json --project=demo-guardian \
-  --source=exports/completed --java=25 --confirm-complete-quiescent --dry-run
 node "$guardian" backup --config=guardian.json --project=demo-guardian \
   --source=exports/completed --java=25 --confirm-complete-quiescent --json
 node "$guardian" list --config=guardian.json --json
-```
+~~~
 
-Set `snapshot` to a published ID from the previous command.
+Copy the observed snapshot ID from backup or list into the variable below.
+Under Windows policy A, backup may return IO_FAILED/6 with a confirmed
+published ID and incomplete durability. Inspect and verify that ID
+explicitly. [Compatibility](docs/g3-r1/COMPATIBILITY-MATRIX.md)
 
-```sh
+~~~sh
+snapshot='paste-the-snapshot-id'
 node "$guardian" verify --config=guardian.json --snapshot="$snapshot"
 node "$guardian" restore --config=guardian.json --snapshot="$snapshot" \
-  --destination=recovery/trial --confirm-disposable
-```
+  --destination=recovery/trial --confirm-disposable --json
+~~~
 
-Find the prepared export at `recovery/trial/export` after a successful
-restore. The package is private. Native Firestore Emulator 1.23.0 on Linux
-remains blocked by the historical artifact download failure. [CLI contracts](docs/g2-d/CLI-CONTRACTS.md) · [JSON output](docs/g2-d/JSON-OUTPUT.md) · [Technical report](docs/g2-d/REPORT.md)
+Use `recovery/trial/export` only after exit 0 with `prepared` and a released
+lease. For a deliberate safe diagnostic example, pass `--snapshot=invalid`
+to `verify`. In text, exit 2 includes `UNSAFE_PATH` on stderr. Add `--json`
+for a JSON envelope with `exitCode: 2` and `diagnostic.code: "UNSAFE_PATH"`.
 
-Firebase Emulator Guardian is an independent MIT-licensed project unaffiliated
-with Google or Firebase.
+If recovery reports `inspection-required` or the response is lost, preserve
+the original store and disposable reservation, and follow the
+[lease recovery procedure](docs/g3-r1/LEASE-RECOVERY-PROCEDURE.md).
+
+## Contribute
+
+We welcome feedback on setup, diagnostic clarity and reproducible synthetic
+workflows after the owner opens the preview. Share the exact runtime and
+filesystem, stable diagnostic codes and a minimal synthetic example.
+See [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md).
