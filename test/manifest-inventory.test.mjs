@@ -27,6 +27,8 @@ const manifest = {
 
 test('manifest version 1 validates and round-trips from UTF-8', () => {
   assert.deepEqual(parseManifest(Buffer.from(JSON.stringify(manifest))), manifest);
+  const preview = { ...manifest, producer: { ...manifest.producer, guardianVersion: '0.1.0-preview.1' } };
+  assert.equal(parseManifest(Buffer.from(JSON.stringify(preview))).producer.guardianVersion, '0.1.0-preview.1');
 });
 
 test('manifest rejects unsupported schema, scope and noncanonical fields', () => {
@@ -36,6 +38,7 @@ test('manifest rejects unsupported schema, scope and noncanonical fields', () =>
     { completedAt: '2026-12-21T14:05:01.123+00:00' }, { projectId: 'cloud-project' },
     { scope: 'firestore-named' }, { extra: {} },
     { producer: { ...manifest.producer, nodeVersion: '22.22.0' } },
+    { producer: { ...manifest.producer, guardianVersion: '0.1.0-preview.01' } },
     { producer: { ...manifest.producer, javaVersion: '21.2.3' } },
   ]) {
     assert.throws(() => validateManifest({ ...manifest, ...changes }), { code: 'MANIFEST_INVALID' });

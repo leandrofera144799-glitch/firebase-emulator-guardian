@@ -1,0 +1,297 @@
+id	origem	teste_ou_gate	arquivo	linha	comando	estado	evidencia
+OF-001	oficial	F-02 closed stdout emits a single redacted I/O error on POSIX	fontes-executaveis/test/cli-output.test.mjs	27	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-002	oficial	F-02 closed stderr has no effect until the executable writes there on POSIX	fontes-executaveis/test/cli-output.test.mjs	33	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-003	oficial	F-02 both output pipes closed terminate on POSIX	fontes-executaveis/test/cli-output.test.mjs	41	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-004	oficial	F-02 unexpected synchronous failure in the executable is redacted	fontes-executaveis/test/cli-output.test.mjs	47	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-005	oficial	the configured executable prints help on stdout	fontes-executaveis/test/cli.test.mjs	15	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-006	oficial	the executable reports the package version	fontes-executaveis/test/cli.test.mjs	24	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-007	oficial	the built executable runs directly on POSIX	fontes-executaveis/test/cli.test.mjs	33	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-008	oficial	unknown and malformed invocations are rejected	fontes-executaveis/test/cli.test.mjs	40	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-009	oficial	future operational commands report invalid arguments	fontes-executaveis/test/cli.test.mjs	52	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-010	oficial	argument cardinality and UTF-8 byte length are bounded	fontes-executaveis/test/cli.test.mjs	61	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-011	oficial	error codes map to the G1 exit status categories	fontes-executaveis/test/cli.test.mjs	70	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-012	oficial	unexpected internal exceptions are redacted	fontes-executaveis/test/cli.test.mjs	84	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-013	oficial	schema v1 accepts explicit demo configuration	fontes-executaveis/test/config-filesystem.test.mjs	25	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-014	oficial	configuration rejects unknown keys, types, versions, aliases and overlapping targets	fontes-executaveis/test/config-filesystem.test.mjs	30	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-015	oficial	portable relative path grammar rejects ambiguous and unconfined names	fontes-executaveis/test/config-filesystem.test.mjs	44	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-016	oficial	path depth, segment and total length limits are enforced	fontes-executaveis/test/config-filesystem.test.mjs	55	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-017	oficial	configuration paths are anchored at the selected file directory	fontes-executaveis/test/config-filesystem.test.mjs	65	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-018	oficial	configuration rejects missing, invalid JSON, invalid UTF-8 and self-references	fontes-executaveis/test/config-filesystem.test.mjs	75	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-019	oficial	bounded reads accept the exact config limit and reject one extra byte	fontes-executaveis/test/config-filesystem.test.mjs	88	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-020	oficial	directories and multiply linked regular files are rejected as config inputs	fontes-executaveis/test/config-filesystem.test.mjs	98	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-021	oficial	directory links and junctions cannot redirect rooted reads	fontes-executaveis/test/config-filesystem.test.mjs	107	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-022	oficial	symbolic links to files are rejected	fontes-executaveis/test/config-filesystem.test.mjs	117	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-023	oficial	a special file is rejected before opening	fontes-executaveis/test/config-filesystem.test.mjs	127	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-024	oficial	pinned Windows-observed metadata shape parses with bounded UTF-8 JSON	fontes-executaveis/test/firebase-metadata.test.mjs	20	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-025	oficial	malformed JSON and schema drift fail closed	fontes-executaveis/test/firebase-metadata.test.mjs	29	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-026	oficial	unknown advertised CLI and emulator versions are independently rejected	fontes-executaveis/test/firebase-metadata.test.mjs	44	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-027	oficial	unsafe references are rejected before filesystem access	fontes-executaveis/test/firebase-metadata.test.mjs	59	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-028	oficial	empty root and payload without an envelope both fail with missing metadata	fontes-executaveis/test/firebase-metadata.test.mjs	68	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-029	oficial	required binary metadata must be present, ordinary and nonempty	fontes-executaveis/test/firebase-metadata.test.mjs	77	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-030	oficial	synthetic two-file envelope passes structure without decoding binary payload	fontes-executaveis/test/firebase-metadata.test.mjs	90	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-031	oficial	G2-D-R2 F01 blocks backup and dry-run without mutation for recovery	fontes-executaveis/test/g2-d-r2-operational.test.mjs	76	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-032	oficial	G2-D-R2 F01 blocks backup and dry-run without mutation for recovery/configured-store	fontes-executaveis/test/g2-d-r2-operational.test.mjs	76	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-033	oficial	G2-D-R2 F01 blocks backup and dry-run without mutation for recovery/nested folder/configured store	fontes-executaveis/test/g2-d-r2-operational.test.mjs	76	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-034	oficial	G2-D-R2 F01 blocks backup and dry-run without mutation for Recovery/case store	fontes-executaveis/test/g2-d-r2-operational.test.mjs	76	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-035	oficial	G2-D-R2 F01 permits spaced nested configs, sources and store paths outside recovery	fontes-executaveis/test/g2-d-r2-operational.test.mjs	95	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-036	oficial	G2-D-R2 F01 preserves overlap and confinement checks	fontes-executaveis/test/g2-d-r2-operational.test.mjs	126	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-037	oficial	G2-D-R2 F01 preserves inspection of earlier generations under recovery	fontes-executaveis/test/g2-d-r2-operational.test.mjs	143	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-038	oficial	G2-D-R2 F02 preserves compound text and JSON for verify	fontes-executaveis/test/g2-d-r2-operational.test.mjs	168	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-039	oficial	G2-D-R2 F02 preserves compound text and JSON for list	fontes-executaveis/test/g2-d-r2-operational.test.mjs	168	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-040	oficial	G2-E-R1 preloads the fault module from a file URL containing escaped characters	fontes-executaveis/test/g2-d-r2-operational.test.mjs	184	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-041	oficial	G2-D-R2 F02 preserves exit 6 for a failed compound diagnostic write	fontes-executaveis/test/g2-d-r2-operational.test.mjs	194	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-042	oficial	G2-D-R2 F02 does not repeat a completed backup on EPIPE	fontes-executaveis/test/g2-d-r2-operational.test.mjs	206	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-043	oficial	G3 detects exposure-missing and preserves the affected destination and lease	fontes-executaveis/test/g3-recovery.test.mjs	67	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-044	oficial	G3 detects exposure-content and preserves the affected destination and lease	fontes-executaveis/test/g3-recovery.test.mjs	67	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-045	oficial	G3 detects exposure-extra and preserves the affected destination and lease	fontes-executaveis/test/g3-recovery.test.mjs	67	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-046	oficial	G3 reports exposure ambiguity in text without private detail	fontes-executaveis/test/g3-recovery.test.mjs	88	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-047	oficial	G3 preserves verified bytes and refuses to reuse an occupied destination	fontes-executaveis/test/g3-recovery.test.mjs	98	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-048	oficial	G3 write sync failure cleans the owned reservation without replay	fontes-executaveis/test/g3-recovery.test.mjs	112	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-049	oficial	G3 unconfirmed lease release preserves the otherwise prepared copy	fontes-executaveis/test/g3-recovery.test.mjs	123	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-050	oficial	G3 POSIX process interruption retains incomplete staging and blocks replay	fontes-executaveis/test/g3-recovery.test.mjs	136	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-051	oficial	manifest version 1 validates and round-trips from UTF-8	fontes-executaveis/test/manifest-inventory.test.mjs	28	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-052	oficial	manifest rejects unsupported schema, scope and noncanonical fields	fontes-executaveis/test/manifest-inventory.test.mjs	32	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-053	oficial	manifest requires both nonempty metadata entries and the exact qualified root layout	fontes-executaveis/test/manifest-inventory.test.mjs	48	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-054	oficial	manifest bounds decoder input and handles JSON errors	fontes-executaveis/test/manifest-inventory.test.mjs	62	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-055	oficial	inventory rejects invalid fields, digest, order and ambiguous paths	fontes-executaveis/test/manifest-inventory.test.mjs	73	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-056	oficial	inventory enforces aggregate size and file count	fontes-executaveis/test/manifest-inventory.test.mjs	88	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-057	oficial	exact inventory comparison catches missing, extra, wrong names, sizes and digests	fontes-executaveis/test/manifest-inventory.test.mjs	98	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-058	oficial	G2-D argument grammar, bounds and help preserve the historical envelope	fontes-executaveis/test/operational-cli.test.mjs	94	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-059	oficial	G2-D nested configuration bases and read-only doctor	fontes-executaveis/test/operational-cli.test.mjs	118	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-060	oficial	G2-D backup, multiple sorted generations, verify and independent restore copy	fontes-executaveis/test/operational-cli.test.mjs	142	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-061	oficial	G2-D plans leave no files, leases or processes and report blockers	fontes-executaveis/test/operational-cli.test.mjs	177	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-062	oficial	G2-D list spots corruption and verify retains Firebase diagnostics	fontes-executaveis/test/operational-cli.test.mjs	195	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-063	oficial	G2-D lock observation, contention and structured compound release failure	fontes-executaveis/test/operational-cli.test.mjs	223	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-064	oficial	G2-D rejects overlapping, linked, aliased and special entries	fontes-executaveis/test/operational-cli.test.mjs	244	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-065	oficial	G2-D bounds config size, export file size and depth during dry run	fontes-executaveis/test/operational-cli.test.mjs	275	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-066	oficial	G2-D backup boundary publish-exdev	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-067	oficial	G2-D backup boundary publish-post-sync	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-068	oficial	G2-D backup boundary publish-unknown	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-069	oficial	G2-D backup boundary publish-sigint	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-070	oficial	G2-D backup boundary publish-sigterm	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-071	oficial	G2-D backup boundary release-eacces	fontes-executaveis/test/operational-cli.test.mjs	297	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-072	oficial	G2-D restore boundary restore-eacces	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-073	oficial	G2-D restore boundary restore-exdev	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-074	oficial	G2-D restore boundary restore-sigterm	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-075	oficial	G2-D restore boundary restore-sigint-after-copy	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-076	oficial	G2-D restore boundary restore-copy-corrupt	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-077	oficial	G2-D restore boundary restore-mutate-source	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-078	oficial	G2-D restore boundary restore-unknown	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-079	oficial	G2-D restore boundary release-eacces	fontes-executaveis/test/operational-cli.test.mjs	330	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-080	oficial	G2-D restore keeps its lease through copy and preserves an unowned entry on cleanup	fontes-executaveis/test/operational-cli.test.mjs	347	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-081	oficial	G2-D list classifies observed published directory changes	fontes-executaveis/test/operational-cli.test.mjs	366	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-082	oficial	G2-D JSON and text closed-stream handling in subprocesses	fontes-executaveis/test/operational-cli.test.mjs	372	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-083	oficial	G2-D explicit project authorization and reserved recovery separation	fontes-executaveis/test/operational-cli.test.mjs	392	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-084	oficial	R3-D10: removing the only inventoried file from a leaf is an inventory mismatch	fontes-executaveis/test/published-directory-diagnostics.test.mjs	78	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-085	oficial	R3-D11: removing the mandatory binary from a now empty Firestore directory reports the binary	fontes-executaveis/test/published-directory-diagnostics.test.mjs	85	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-086	oficial	R3-D10 control: removing an inventoried file with a sibling remaining	fontes-executaveis/test/published-directory-diagnostics.test.mjs	92	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-087	oficial	R3-D11 control: removing the binary with a sibling remaining	fontes-executaveis/test/published-directory-diagnostics.test.mjs	99	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-088	oficial	R3-F01: a legitimate source publishes and verifies the exact inventory	fontes-executaveis/test/published-directory-diagnostics.test.mjs	106	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-089	oficial	R3-F01: publication rejects an empty source directory at firestore_export/empty	fontes-executaveis/test/published-directory-diagnostics.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-090	oficial	R3-F01: publication rejects an empty source directory at extra	fontes-executaveis/test/published-directory-diagnostics.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-091	oficial	R3-F01: staging rejects an inventoried directory that becomes empty before validation	fontes-executaveis/test/published-directory-diagnostics.test.mjs	126	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-092	oficial	R3-F01: verification rejects an empty extra directory at extra	fontes-executaveis/test/published-directory-diagnostics.test.mjs	142	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-093	oficial	R3-F01: verification rejects an empty extra directory at firestore_export/empty	fontes-executaveis/test/published-directory-diagnostics.test.mjs	142	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-094	oficial	R3-F01: verification rejects an empty extra directory at firestore_export/leaf/empty	fontes-executaveis/test/published-directory-diagnostics.test.mjs	142	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-095	oficial	R3-F01: a malformed manifest takes precedence over losses in its export	fontes-executaveis/test/published-directory-diagnostics.test.mjs	150	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-096	oficial	R3-F01: envelope absence takes precedence when the binary is also missing	fontes-executaveis/test/published-directory-diagnostics.test.mjs	157	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-097	oficial	R3-F01: verification rejects an unexpected file	fontes-executaveis/test/published-directory-diagnostics.test.mjs	165	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-098	oficial	R3-F01: verification rejects an unexpected nonempty directory	fontes-executaveis/test/published-directory-diagnostics.test.mjs	165	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-099	oficial	R3-F01: verification rejects a file symlink in an inventoried leaf	fontes-executaveis/test/published-directory-diagnostics.test.mjs	176	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-100	oficial	R3-F01: verification rejects a dir symlink in an inventoried leaf	fontes-executaveis/test/published-directory-diagnostics.test.mjs	176	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-101	oficial	R3-F01: verification rejects a hardlink in an inventoried leaf	fontes-executaveis/test/published-directory-diagnostics.test.mjs	187	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-102	oficial	R3-F01: verification rejects a FIFO in an inventoried leaf	fontes-executaveis/test/published-directory-diagnostics.test.mjs	195	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-103	oficial	R3-F01: verification rejects case conflicts between an inventoried leaf and an empty alias	fontes-executaveis/test/published-directory-diagnostics.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-104	oficial	R3-F01: verification rejects a reserved name even on an empty directory	fontes-executaveis/test/published-directory-diagnostics.test.mjs	209	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-105	oficial	R3-F01: a data file that disappears during the scan is unsafe	fontes-executaveis/test/published-directory-diagnostics.test.mjs	215	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-106	oficial	R3-F01: replacing a leaf during the scan with an empty directory is unsafe	fontes-executaveis/test/published-directory-diagnostics.test.mjs	224	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-107	oficial	R3-F01: the binary disappearing during metadata validation is unsafe	fontes-executaveis/test/published-directory-diagnostics.test.mjs	242	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-108	oficial	R3-F01: substituting the envelope during its rooted read is unsafe	fontes-executaveis/test/published-directory-diagnostics.test.mjs	251	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-109	oficial	R3-F01: a data file that disappears at hashing time is unsafe	fontes-executaveis/test/published-directory-diagnostics.test.mjs	262	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-110	oficial	R3-F01: a replaced manifest prevents reporting a missing binary during validation	fontes-executaveis/test/published-directory-diagnostics.test.mjs	278	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-111	oficial	R3-F01: a replaced manifest prevents reporting a missing ordinary file after hashing	fontes-executaveis/test/published-directory-diagnostics.test.mjs	288	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-112	oficial	R3-F01: a synthetic scan EACCES reports sanitized IO_FAILED	fontes-executaveis/test/published-directory-diagnostics.test.mjs	300	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-113	oficial	R3-F01: a synthetic scan EIO reports sanitized IO_FAILED	fontes-executaveis/test/published-directory-diagnostics.test.mjs	300	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-114	oficial	R3-F01: a lock release failure preserves the missing binary as the primary diagnostic	fontes-executaveis/test/published-directory-diagnostics.test.mjs	312	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-115	oficial	F-01 config rejects numeric spellings other than schema version token 1	fontes-executaveis/test/r2-contracts.test.mjs	42	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-116	oficial	F-01 manifest rejects a rounded schema version and decimal or exponent aliases	fontes-executaveis/test/r2-contracts.test.mjs	55	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-117	oficial	F-01 nested inventory byte tokens must be safe canonical integers	fontes-executaveis/test/r2-contracts.test.mjs	63	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-118	oficial	F-01 accepts canonical 0, 1 and 7 with escaped keys and numeric-looking strings	fontes-executaveis/test/r2-contracts.test.mjs	82	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-119	oficial	F-01 retains JSON duplicate, UTF-8 and depth checks and opt-in integer policy	fontes-executaveis/test/r2-contracts.test.mjs	91	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-120	oficial	F-03 exact manifest shape includes enumerable, hidden and symbol properties	fontes-executaveis/test/r2-contracts.test.mjs	104	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-121	oficial	F-03 rejects expected and unexpected accessors without running getters	fontes-executaveis/test/r2-contracts.test.mjs	122	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-122	oficial	F-03 shared validators accept normal config and Firebase data and reject extras	fontes-executaveis/test/r2-contracts.test.mjs	133	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-123	oficial	publishes only a complete generation with deterministic manifest and streaming hashes	fontes-executaveis/test/snapshot-store.test.mjs	88	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-124	oficial	serializes independent in-process store calls and reacquires after legitimate release	fontes-executaveis/test/snapshot-store.test.mjs	130	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-125	oficial	preserves an ambiguous lock: empty	fontes-executaveis/test/snapshot-store.test.mjs	145	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-126	oficial	preserves an ambiguous lock: corrupt	fontes-executaveis/test/snapshot-store.test.mjs	145	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-127	oficial	preserves an ambiguous lock: unknown entry	fontes-executaveis/test/snapshot-store.test.mjs	145	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-128	oficial	preserves an ambiguous lock: non-directory	fontes-executaveis/test/snapshot-store.test.mjs	145	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-129	oficial	a lease cannot remove a replaced lock or a different owner token	fontes-executaveis/test/snapshot-store.test.mjs	160	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-130	oficial	vacancy check preserves an existing empty exact destination	fontes-executaveis/test/snapshot-store.test.mjs	176	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-131	oficial	vacancy check preserves an existing case alias	fontes-executaveis/test/snapshot-store.test.mjs	176	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-132	oficial	precommit fault preserves source and prior publication: lock/EACCES	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-133	oficial	precommit fault preserves source and prior publication: stage/ENOSPC	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-134	oficial	precommit fault preserves source and prior publication: copy-chunk/EIO	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-135	oficial	precommit fault preserves source and prior publication: hash-chunk/EIO	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-136	oficial	precommit fault preserves source and prior publication: manifest/ENOSPC	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-137	oficial	precommit fault preserves source and prior publication: file-sync/EIO	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-138	oficial	precommit fault preserves source and prior publication: verify-chunk/ENOENT	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-139	oficial	precommit fault preserves source and prior publication: pre-sync/EIO	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-140	oficial	precommit fault preserves source and prior publication: pre-directory-sync/EIO	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-141	oficial	precommit fault preserves source and prior publication: before-rename/EACCES	fontes-executaveis/test/snapshot-store.test.mjs	203	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-142	oficial	failed owner write and cancellation during owner creation preserve the lock	fontes-executaveis/test/snapshot-store.test.mjs	219	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-143	oficial	cancellation before commit cleans owned staging and preserves the baseline	fontes-executaveis/test/snapshot-store.test.mjs	242	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-144	oficial	failed rename syscall preserves baseline and can be retried: EXDEV	fontes-executaveis/test/snapshot-store.test.mjs	256	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-145	oficial	failed rename syscall preserves baseline and can be retried: EEXIST	fontes-executaveis/test/snapshot-store.test.mjs	256	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-146	oficial	failed rename syscall preserves baseline and can be retried: ENOENT	fontes-executaveis/test/snapshot-store.test.mjs	256	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-147	oficial	failed rename syscall preserves baseline and can be retried: EACCES	fontes-executaveis/test/snapshot-store.test.mjs	256	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-148	oficial	uncertain rename result retains both the published generation and the lock	fontes-executaveis/test/snapshot-store.test.mjs	280	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-149	oficial	postcommit fault keeps the committed generation: after-rename	fontes-executaveis/test/snapshot-store.test.mjs	308	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-150	oficial	postcommit fault keeps the committed generation: post-directory-sync	fontes-executaveis/test/snapshot-store.test.mjs	308	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-151	oficial	postcommit fault keeps the committed generation: release	fontes-executaveis/test/snapshot-store.test.mjs	308	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-152	oficial	failed cleanup preserves staging for inspection while a new transaction can proceed	fontes-executaveis/test/snapshot-store.test.mjs	331	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-153	oficial	cleanup rejects a replaced file and preserves unexpected staging entries	fontes-executaveis/test/snapshot-store.test.mjs	348	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-154	oficial	rejects noncanonical, overlapping, case-aliased and unprivate roots	fontes-executaveis/test/snapshot-store.test.mjs	367	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-155	oficial	rejects a source or managed directory symlink before following it	fontes-executaveis/test/snapshot-store.test.mjs	387	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-156	oficial	rejects unsafe source entry: link	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-157	oficial	rejects unsafe source entry: hardlink	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-158	oficial	rejects unsafe source entry: FIFO	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-159	oficial	rejects unsafe source entry: reserved	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-160	oficial	rejects unsafe source entry: empty directory	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-161	oficial	rejects unsafe source entry: file/directory alias	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-162	oficial	rejects unsafe source entry: case alias	fontes-executaveis/test/snapshot-store.test.mjs	418	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-163	oficial	rejects unknown store layout and unexpected export top-level content	fontes-executaveis/test/snapshot-store.test.mjs	435	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-164	oficial	rejects absent metadata, unsupported versions and path traversal in envelopes	fontes-executaveis/test/snapshot-store.test.mjs	444	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-165	oficial	reads explicit provenance without invoking Java or accepting extra fields or accessors	fontes-executaveis/test/snapshot-store.test.mjs	463	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-166	oficial	rejects observable byte changes during copy-chunk	fontes-executaveis/test/snapshot-store.test.mjs	477	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-167	oficial	rejects observable byte changes during hash-chunk	fontes-executaveis/test/snapshot-store.test.mjs	477	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-168	oficial	rejects observable byte changes during verify-chunk	fontes-executaveis/test/snapshot-store.test.mjs	477	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-169	oficial	rejects observable byte changes during before-rename	fontes-executaveis/test/snapshot-store.test.mjs	477	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-170	oficial	incomplete staging and bytes changed before staged inventory are rejected	fontes-executaveis/test/snapshot-store.test.mjs	502	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-171	oficial	published verification detects: missing	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-172	oficial	published verification detects: additional	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-173	oficial	published verification detects: hash	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-174	oficial	published verification detects: size	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-175	oficial	published verification detects: unexpected directory	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-176	oficial	published verification detects: malformed manifest	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-177	oficial	published verification detects: oversized manifest	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-178	oficial	published verification detects: manifest id	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-179	oficial	published verification detects: manifest hash	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-180	oficial	published verification detects: noncanonical token	fontes-executaveis/test/snapshot-store.test.mjs	543	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-181	oficial	published lookup rejects absolute and traversal IDs and excludes staging	fontes-executaveis/test/snapshot-store.test.mjs	555	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-182	oficial	the tree walker enforces depth, segment length and aggregate byte limits before copying	fontes-executaveis/test/snapshot-store.test.mjs	566	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-183	oficial	the tree walker rejects the 10,001st file before copying	fontes-executaveis/test/snapshot-store.test.mjs	594	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-184	oficial	2 independent processes contend while one holds the lock	fontes-executaveis/test/snapshot-store.test.mjs	660	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-185	oficial	5 independent processes contend while one holds the lock	fontes-executaveis/test/snapshot-store.test.mjs	660	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-186	oficial	independent stores make progress simultaneously without touching each other	fontes-executaveis/test/snapshot-store.test.mjs	689	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-187	oficial	real process interruption at lock-metadata leaves inspectable state	fontes-executaveis/test/snapshot-store.test.mjs	713	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-188	oficial	real process interruption at before-rename leaves inspectable state	fontes-executaveis/test/snapshot-store.test.mjs	713	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-189	oficial	real process interruption at after-rename leaves inspectable state	fontes-executaveis/test/snapshot-store.test.mjs	713	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-190	oficial	simultaneous process starts produce one exclusive creator	fontes-executaveis/test/snapshot-store.test.mjs	751	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-191	oficial	a failed file read closes the streaming descriptor and preserves earlier data	fontes-executaveis/test/snapshot-store.test.mjs	772	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-192	oficial	failed staging mkdir and failed manifest writes clean only exclusively created entries	fontes-executaveis/test/snapshot-store.test.mjs	801	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-193	oficial	a staging operation ID collision preserves the existing stage and permits a different retry	fontes-executaveis/test/snapshot-store.test.mjs	840	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-194	oficial	cancellation after rename still confirms the committed generation	fontes-executaveis/test/snapshot-store.test.mjs	861	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-195	oficial	directory handle sync errors are observed before and after the actual rename	fontes-executaveis/test/snapshot-store.test.mjs	874	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-196	oficial	R1-F01: an absent ID under a verified namespace yields SNAPSHOT_MISSING	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	70	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-197	oficial	R1-F01: a new store with no published namespace has no generations	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	76	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-198	oficial	R1-F01: an absent store root yields IO_FAILED	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	84	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-199	oficial	R1-F01: an existing generation without a manifest yields MANIFEST_INVALID	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	89	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-200	oficial	R1-T09: missing export in an existing generation yields INVENTORY_MISMATCH	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	96	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-201	oficial	R1-F01: removed export file yields INVENTORY_MISMATCH	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	109	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-202	oficial	R1-F01: removed export file yields FIREBASE_METADATA_MISSING	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	109	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-203	oficial	R1-F01: removed export file yields FIREBASE_BINARY_METADATA_MISSING	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	109	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-204	oficial	R1-F01: a non-directory export entry yields UNSAFE_FILESYSTEM_ENTRY	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	116	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-205	oficial	R1-F01: a generation that disappears after observation is unsafe	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	124	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-206	oficial	R1-F01: an absent child under a replaced namespace is unsafe	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	135	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-207	oficial	R1-F01: manifest disappearance after reading the layout is unsafe	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	150	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-208	oficial	R1-F01: envelope disappearance after scanning the export is unsafe	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	160	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-209	oficial	R1-F01: inventoried file disappearance during hashing is unsafe	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	170	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-210	oficial	R1-F01: lookup EACCES yields a sanitized IO_FAILED	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	181	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-211	oficial	R1-F01: lookup EIO yields a sanitized IO_FAILED	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	181	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-212	oficial	R1-F02: successful verification and release return the original manifest	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	194	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-213	oficial	R1-F02: successful verification still reports a failed release	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	208	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-214	oficial	R1-T10: verification and release failures retain both codes and lock uncertainty	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	220	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-215	oficial	R1-F02: a primary I/O error retains its own exit code in a compound failure	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	242	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-216	oficial	R1-F02: a stale lease cannot release a replacement lock	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	255	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-217	oficial	R1-F02: retrying a failed release leaves the ambiguous lock in place	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	270	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-218	oficial	publication retains its primary issue and the rmdir release issue	fontes-executaveis/test/snapshot-verification-diagnostics.test.mjs	279	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-219	oficial	R5-P30: ordinary file disappears between open and enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-220	oficial	R5-P31: required binary disappears between open and enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-221	oficial	R5-F01: an inventoried file disappears several levels below Firestore	fontes-executaveis/test/temporal-directory-validation.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-222	oficial	R5-F01: the envelope disappears after opening the export root	fontes-executaveis/test/temporal-directory-validation.test.mjs	115	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-223	oficial	R5-F01: an mtime change without a layout change is unsafe before enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	125	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-224	oficial	R5-F01: independent changed ctimeNs in a synthetic observation is unsafe	fontes-executaveis/test/temporal-directory-validation.test.mjs	133	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-225	oficial	R5-F01: independent changed nlink in a synthetic observation is unsafe	fontes-executaveis/test/temporal-directory-validation.test.mjs	133	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-226	oficial	R5-F01: independent changed size in a synthetic observation is unsafe	fontes-executaveis/test/temporal-directory-validation.test.mjs	133	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-227	oficial	R5-F01: a directory mode change keeping the same inode is unsafe	fontes-executaveis/test/temporal-directory-validation.test.mjs	146	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-228	oficial	R5-F01: a replaced directory is unsafe before enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	156	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-229	oficial	R5-F01: a directory disappearing during traversal is unsafe	fontes-executaveis/test/temporal-directory-validation.test.mjs	168	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-230	oficial	R5-F01: a published generation loses manifest.json before layout enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	178	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-231	oficial	R5-F01: a published generation loses export before layout enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	178	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-232	oficial	R5-F01: a file loss after the first recheck is caught at the end of enumeration	fontes-executaveis/test/temporal-directory-validation.test.mjs	188	npm test	PASS	resultados/oficial-por-teste.tsv
+OF-233	oficial	R5-F01: a release failure retains the primary temporal diagnostic	fontes-executaveis/test/temporal-directory-validation.test.mjs	204	npm test	PASS	resultados/oficial-por-teste.tsv
+LR-transient	produtor	intact	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+LR-persistent	produtor	ambiguous	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+LR-missing	produtor	absent	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+LR-substituted	produtor	substituted	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+LR-corrupt	produtor	corrupt	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+LR-ownership	produtor	ambiguous	fontes-executaveis/regression/g3-r1/lease-recovery.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+P01	recuperado G2-E-R1	Duas gerações, publicação, verificação, restore e cópia por bytes	fontes-executaveis/regression/g3-r1/recovered/cli-smoke.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+P02	recuperado G2-E-R1	EPERM, EACCES e EIO, pré e pós commit	fontes-executaveis/regression/g3-r1/recovered/durability-fault-probe.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+P03	recuperado G2-E-R1	ESM com file URL e path Windows sintético	fontes-executaveis/regression/g3-r1/recovered/esm-probe.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+P04	recuperado G2-E-R1	file sync, rename, abertura e sync de diretório	fontes-executaveis/regression/g3-r1/recovered/filesystem-probe.mjs		npm run test:preview	PASS	resultados/pre-existente.log
+I01	independente novo	copy independent byte and inventory equality; repeat never replaces it	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I02	independente novo	rename rejection before effect: owned cleanup and confirmed release	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I03	independente novo	lost rename acknowledgement: hold copy and lease, block new operations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I04	independente novo	empty lease after failed release is uncertain and copy remains prepared	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I05	independente novo	missing output after prepared result preserves copy and released lease	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I06	independente novo	abrupt termination after exposure: no response and later operations blocked	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I07	independente novo	live writer at barrier blocks intervention and competing restore	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I08	independente novo	known identities and scratch verification allow only a fixture quarantine	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I09	independente novo	operator stops on missing-operation-evidence and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I10	independente novo	operator stops on absent and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I11	independente novo	operator stops on substituted and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I12	independente novo	operator stops on corrupt and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I13	independente novo	operator stops on lease-layout and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I14	independente novo	operator stops on quarantine-collision and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I15	independente novo	operator stops on reservation-layout and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I16	independente novo	operator stops on reservation-identity and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I17	independente novo	operator stops on lease-identity and preserves all observations	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I18	independente novo	failed rename plus failed reconciliation retains pre-exposure staging	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I19	independente novo	cancellation handler before exposure cleans owned staging	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I20	independente novo	cancellation handler after exposure completes confirmation and releases	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I21	independente novo	contradictory post-rename observation: file-mtime	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I22	independente novo	contradictory post-rename observation: file-identity	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I23	independente novo	contradictory post-rename observation: export-identity	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I24	independente novo	contradictory post-rename observation: reservation-identity	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I25	independente novo	reservation mkdir succeeded before failed observation: retain name, release lease	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I26	independente novo	refuses a lease whose owner record has changed: owner-content	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+I27	independente novo	refuses a lease whose owner record has changed: owner-syntax	scripts/independentes.test.mjs		node --test --test-reporter=tap scripts/independentes.test.mjs	PASS	resultados/independentes.tap
+AUTH	execução atual	Anexos, história Git, 39 paths, 147 registros e reversão	scripts/autenticar.py		python3 scripts/autenticar.py entradas REPO	PASS	resultados/autenticacao.log
+G2-RECON	execução atual	Reconciliação de relatórios arquivados	scripts/historico-g2.py		python3 scripts/historico-g2.py ZIP REPO TEMP	PASS	resultados/reconciliacao-g2.log
+BUILD	execução atual	Build	scripts/reproduzir.sh		npm run build	PASS	resultados/build.log
+TYPES	execução atual	Typecheck	scripts/reproduzir.sh		npm run typecheck	PASS	resultados/typecheck.log
+LOCK	execução atual	Dependências exatas do lock	scripts/dependencias.py		python3 scripts/dependencias.py dependencias LOCK	PASS	resultados/dependencias-verificadas.log
+DIST	execução atual	Paridade de build G3 e R1	scripts/reproduzir.sh		diff -qr G3/dist R1/dist	PASS	resultados/paridade-dist.log
+PKG-PROD	execução atual	Empacotamento do produtor	fontes-executaveis/regression/g3-r1/pack-smoke.mjs		npm run test:package	PASS	resultados/pacote-produtor.log
+PKG-LOCAL	execução atual	Tarball, prefixo limpo, shim, ciclo e diagnósticos	scripts/pacote.py		python3 scripts/pacote.py CHECKOUT ARTEFATOS TEMP	PASS	resultados/pacote-independente.log
+PKG-EN	execução atual	Percurso do README inglês	scripts/pacote.py		python3 scripts/pacote.py CHECKOUT ARTEFATOS TEMP	PASS	resultados/pacote-independente.log
+PKG-PT	execução atual	Percurso do quickstart PT-BR	scripts/pacote.py		python3 scripts/pacote.py CHECKOUT ARTEFATOS TEMP	PASS	resultados/pacote-independente.log
+NPM-AUDIT	execução atual	Consulta ao registro de avisos	scripts/reproduzir.sh		npm audit --json	PASS	resultados/npm-audit.json
+PKG-LINK-1	checagem de documentação	docs/g3-r1/INDEPENDENT-AUDIT-HANDOFF.md docs/g3/INDEPENDENT-AUDIT-HANDOFF.md	scripts/pacote.py		python3 scripts/pacote.py CHECKOUT ARTEFATOS TEMP	FAIL	resultados/pacote-independente.log
+PKG-LINK-2	checagem de documentação	docs/g3/WINDOWS-HANDOFF.md docs/g2-a/windows/REPRODUCTION.md	scripts/pacote.py		python3 scripts/pacote.py CHECKOUT ARTEFATOS TEMP	FAIL	resultados/pacote-independente.log
+H56	histórico G2	44/44 regressões e 12/12 ensaios; execução original indisponível	—		—	BLOCKED	resultados/pr6.json
+H84	histórico G3-E	84 regressões herdadas; scripts originais indisponíveis	—		—	BLOCKED	entradas/ACHADOS.md
+H15	histórico G3-E	15 ensaios independentes; scripts originais indisponíveis	—		—	BLOCKED	entradas/RECOVERY-SAFETY-AUDIT.md
+H-PERF	histórico G3-E	+12,2% não reproduzido; −5,8% e +4,0% históricos; nova medição NOT_RUN	—		—	FAIL histórico	entradas/ACHADOS.md
+NATIVE-LINUX	histórico	Firestore nativo Linux; artefato oficial HTTP 403	—		—	BLOCKED histórico	entradas/ACHADOS.md
+NTFS	histórico	Durabilidade integral no NTFS; EPERM	—		—	FAIL histórico	resultados/pr6.json
+UNICODE	histórico	Importação nativa de caminho Unicode; limitação aberta	—		—	NOT_RUN atual	HANDOFF-WINDOWS.md
+WIN	qualificação	Windows físico e cold readback da revisão atual	—		—	NOT_RUN	HANDOFF-WINDOWS.md
+MAC	qualificação	macOS na revisão atual	—		—	NOT_RUN	RELATORIO-FINAL.md
+NODE26	qualificação	Node 26 na revisão atual	—		—	NOT_RUN	RELATORIO-FINAL.md
+REDE	qualificação	Filesystem de rede na revisão atual	—		—	NOT_RUN	RELATORIO-FINAL.md
+ENERGIA	qualificação	Perda real de energia na revisão atual	—		—	NOT_RUN	HANDOFF-WINDOWS.md
+ARGJAVA	auxiliar recuperado	Observa argv Java; não integra os quatro probes executados	—		—	NOT_RUN	fontes-executaveis/regression/g3-r1/recovered/ArgProbe.java

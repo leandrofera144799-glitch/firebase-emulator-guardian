@@ -13,6 +13,7 @@ import { openPrivateDirectory } from '../dist/filesystem/rooted-directory.js';
 import { acquireStoreLock } from '../dist/store/lock.js';
 import { publishSnapshot, verifyPublishedSnapshot } from '../dist/store/snapshot-store.js';
 
+const { version: packageVersion } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 const metadata = 'firebase-export-metadata.json';
 const payload = 'firestore_export/firestore_export.overall_export_metadata';
 const envelope = await readFile(new URL('./fixtures/firebase-export-metadata.json', import.meta.url));
@@ -112,7 +113,7 @@ test('publishes only a complete generation with deterministic manifest and strea
   assert.equal(manifest.snapshotId.slice(0, 15), manifest.completedAt.slice(0, 19).replaceAll(/[-:]/g, ''));
   assert.equal(manifest.scope, 'firestore-default-native');
   assert.equal(manifest.projectId, 'demo-guardian');
-  assert.deepEqual(manifest.producer, { guardianVersion: '0.1.0', nodeVersion: process.versions.node, ...producer });
+  assert.deepEqual(manifest.producer, { guardianVersion: packageVersion, nodeVersion: process.versions.node, ...producer });
   for (const [path, bytes] of [[empty, Buffer.alloc(0)], [binary, sample]]) {
     assert.deepEqual(manifest.files.find((entry) => entry.path === path), {
       path, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),

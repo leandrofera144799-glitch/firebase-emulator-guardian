@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { EXIT, GuardianError } from '../domain/errors.ts';
+import { guardianVersionPattern } from '../domain/guardian-version.ts';
 import { formatDiagnostic, runCli } from './run.ts';
 
 function packageVersion(): string {
   const source = readFileSync(new URL('../../package.json', import.meta.url), 'utf8');
   const { version } = JSON.parse(source) as { version?: unknown };
-  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) {
+  if (typeof version !== 'string' || !guardianVersionPattern.test(version)) {
     throw new Error('Invalid package version');
   }
   return version;

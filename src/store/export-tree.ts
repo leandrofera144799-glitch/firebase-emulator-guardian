@@ -99,14 +99,17 @@ export async function scanExport(
   return tree;
 }
 
-export async function assertExportUnchanged(tree: ExportTree, check: () => void): Promise<void> {
-  for (const directory of tree.directories.values()) {
+export async function assertExportUnchanged(tree: ExportTree, check: () => void, renamedRoot?: string): Promise<void> {
+  for (const [prefix, directory] of tree.directories) {
     check();
-    requireUnchanged(directory.stats, await assertDirectory(directory));
+    const current = renamedRoot === undefined ? directory
+      : { path: join(renamedRoot, prefix.slice(0, -1)), stats: directory.stats };
+    // Only the moved root may have a new change time because of the rename.
+    requireUnchanged(directory.stats, await assertDirectory(current), renamedRoot !== undefined && prefix === '');
   }
   for (const file of tree.files) {
     check();
-    requireUnchanged(file.stats, await lstat(join(tree.root.path, file.path), { bigint: true }));
+    requireUnchanged(file.stats, await lstat(join(renamedRoot ?? tree.root.path, file.path), { bigint: true }));
   }
 }
 

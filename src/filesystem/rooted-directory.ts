@@ -39,9 +39,11 @@ export function sameIdentity(first: BigIntStats, second: BigIntStats): boolean {
   return first.dev === second.dev && first.ino === second.ino && first.birthtimeNs === second.birthtimeNs;
 }
 
-export function requireUnchanged(first: BigIntStats, second: BigIntStats): void {
+export function requireUnchanged(first: BigIntStats, second: BigIntStats, renamedDirectory = false): void {
+  const changedCtime = first.ctimeNs !== second.ctimeNs;
+  const renameMayChangeCtime = renamedDirectory && first.isDirectory() && second.isDirectory();
   if (!sameIdentity(first, second) || first.mode !== second.mode || first.nlink !== second.nlink
-    || first.size !== second.size || first.mtimeNs !== second.mtimeNs || first.ctimeNs !== second.ctimeNs) {
+    || first.size !== second.size || first.mtimeNs !== second.mtimeNs || (changedCtime && !renameMayChangeCtime)) {
     throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
   }
 }

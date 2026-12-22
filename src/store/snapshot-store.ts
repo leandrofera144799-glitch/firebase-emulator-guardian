@@ -358,7 +358,8 @@ interface RestoreRequest {
 }
 
 type PreparationIssue = { readonly code: ErrorCode; readonly exitCode: Exclude<ExitCode, 0> };
-type PreparationStep = 'lock' | 'verify' | 'destination' | 'copy' | 'check-copy' | 'expose' | 'cleanup' | 'release';
+type PreparationStep = 'lock' | 'verify' | 'destination' | 'copy' | 'check-copy' | 'expose'
+  | 'confirm-exposure' | 'cleanup' | 'release';
 
 type PreparationResult = {
   readonly status: 'not-prepared' | 'prepared' | 'inspection-required';
@@ -403,7 +404,7 @@ export async function prepareRestore(
   async function at(next: PreparationStep): Promise<void> {
     step = next;
     await observe?.(next);
-    if (next !== 'cleanup' && next !== 'release') check();
+    if (next !== 'cleanup' && next !== 'release' && next !== 'confirm-exposure') check();
   }
 
   function record(error: unknown): void {
@@ -459,17 +460,22 @@ export async function prepareRestore(
       } catch {
         // Retain the reservation and lease when the rename outcome cannot be reconciled.
       }
-      if (preparation === 'unknown') {
-        record(error);
-        return { status: 'inspection-required', preparation, lock, issues };
-      }
       throw error;
     }
+    preparation = 'unknown';
+    await at('confirm-exposure');
+    const reservationBefore = await assertDirectory(reservation);
+    const names = await inspectDirectoryNames(reservation, [exportName]);
+    if (!names.has(exportName)) throw new GuardianError('UNSAFE_FILESYSTEM_ENTRY');
+    const exposed = await openChildDirectory(reservation, exportName);
+    await assertExportUnchanged(tree, () => {}, exposed.path);
+    requireUnchanged(exposed.stats, await assertDirectory(exposed));
+    requireUnchanged(reservationBefore, await assertDirectory(reservation));
     preparation = 'prepared';
   } catch (error) {
     record(error);
     if (error instanceof StoreLocked) lock = error.state;
-    inspect = lock === 'unconfirmed';
+    inspect = preparation === 'unknown' || lock === 'unconfirmed';
   }
 
   if (lease && !inspect) {

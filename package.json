@@ -1,7 +1,6 @@
 {
   "name": "firebase-emulator-guardian",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.0-preview.1",
   "description": "Local snapshot tooling for the official Firebase Emulator Suite",
   "license": "MIT",
   "repository": {
@@ -10,21 +9,51 @@
   },
   "type": "module",
   "engines": {
-    "node": "24.x || 26.x"
+    "node": "24.x"
   },
   "bin": {
     "firebase-emulator-guardian": "./dist/cli/bin.js"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "examples/synthetic/",
+    "docs/pt-BR/QUICKSTART.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "docs/g3-r1/REGRESSION-COVERAGE-MATRIX.md",
+    "docs/g3-r1/LEASE-RECOVERY-TEST-MATRIX.md",
+    "docs/g3-r1/INDEPENDENT-AUDIT-HANDOFF.md",
+    "docs/g3-r1/WINDOWS-HANDOFF.md",
+    "docs/g3/WINDOWS-HANDOFF.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "docs/g3-r3/COMPATIBILITY-MATRIX.md",
+    "docs/g3-r3/RELEASE-READINESS.md",
+    "docs/g3-r2/LEASE-RECOVERY-PROCEDURE.md",
+    "docs/g3-r3/WINDOWS-HANDOFF.md",
+    "docs/g3-r3/SECURITY-CHANNEL-OWNER-ACTIONS.md",
+    "docs/g3/INDEPENDENT-AUDIT-HANDOFF.md",
+    "docs/g3/PERFORMANCE-COMPARISON.md",
+    "docs/g3/TEST-MATRIX.md",
+    "docs/g2-a/windows/REPRODUCTION.md",
+    "docs/g2-a/windows/TOOLCHAIN.md",
+    "docs/g2-a/windows/TOOL-HASHES.csv",
+    "docs/g3-r1/LEASE-RECOVERY-PROCEDURE.md",
+    "docs/g3-r3/DOWNGRADE-COMPATIBILITY.md"
   ],
   "scripts": {
     "build": "tsc --project tsconfig.json && node --input-type=module -e \"import { chmodSync } from 'node:fs'; chmodSync('dist/cli/bin.js', 0o755);\"",
     "typecheck": "tsc --project tsconfig.json --noEmit",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test",
+    "test:preview": "node regression/g3-r1/run.mjs",
+    "test:package": "npm run build && node regression/g3-r1/pack-smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
     "typescript": "5.9.3"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "preview"
   }
 }
