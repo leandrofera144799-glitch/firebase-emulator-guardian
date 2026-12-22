@@ -67,3 +67,32 @@ Treat a reported published ID as a possible existing generation before
 considering any new backup. Guardian never clears ambiguous locks or retries
 publication automatically. See the result meanings and troubleshooting gates.
 [JSON output](JSON-OUTPUT.md) · [Failure model](FAILURE-MODEL.md)
+
+## Windows publication and native import
+
+On Windows, Guardian flushes snapshot files and the manifest. When the
+rename completes and the lease is released, it returns
+`published-durability-incomplete`, `IO_FAILED` (exit 6), and the published
+`snapshotId`. The Windows path lacks a confirmed directory flush, so
+publication can be visible while durability is incomplete. On the tested
+Linux lane, exit 0 for backup requires the pre- and post-rename directory
+flushes and successful lease release. A successful flush reports the
+filesystem operation's result. Actual power-loss survival requires
+separate qualification.
+
+After exit 6 with a published ID, keep the export and store intact. Read
+the result's publication, durability and issues, then use `doctor` and,
+once the store is quiescent and the lease is released, use `list` and
+`verify --snapshot=<published-id>`. Verification establishes present
+integrity against the manifest. If publication or lease release is
+uncertain, preserve the artifacts for owner inspection before continuing.
+Avoid rerunning backup as a recovery step.
+
+For native Firestore cold import on the Windows versions tested by the
+owner, use a disposable copy under an ASCII path, including the entire
+path to its export. ASCII paths with spaces worked when passed as one
+argument. The owner observed intact Unicode document data and a native
+import failure when the filesystem path contained `Ω`. Guardian's
+portable ASCII grammar for relative file references is a separate
+constraint. Qualify native import and readback independently of Guardian
+verification.

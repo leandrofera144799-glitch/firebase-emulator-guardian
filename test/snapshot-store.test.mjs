@@ -876,13 +876,18 @@ test('directory handle sync errors are observed before and after the actual rena
 }, async (t) => {
   const f = await fixture(t);
   const previous = await baseline(f);
+  const publishedIds = [];
   const openNative = fsPromises.open;
-  for (const [failOn, phase] of [[1, 'pre-directory-sync'], [2, 'post-directory-sync']]) {
+  for (const [code, failOn, phase] of [
+    ['EPERM', 1, 'pre-directory-sync'], ['EPERM', 2, 'post-directory-sync'],
+    ['EACCES', 1, 'pre-directory-sync'], ['EACCES', 2, 'post-directory-sync'],
+    ['EIO', 1, 'pre-directory-sync'], ['EIO', 2, 'post-directory-sync'],
+  ]) {
     let attempts = 0;
     const patched = t.mock.method(fsPromises, 'open', async (path, ...args) => {
       const handle = await openNative(path, ...args);
       if (path === f.snapshots && ++attempts === failOn) {
-        handle.sync = async () => { throw fault('EIO'); };
+        handle.sync = async () => { throw fault(code); };
       }
       return handle;
     });
@@ -894,10 +899,12 @@ test('directory handle sync errors are observed before and after the actual rena
       patched.mock.restore();
       syncBuiltinESMExports();
     }
-    assert.deepEqual(result.issues, [{ step: phase, code: 'IO_FAILED' }]);
+    assert.equal(attempts, failOn);
+    assert.deepEqual(result.issues, [{ step: phase, code: 'IO_FAILED' }], code);
     assert.equal(result.status, failOn === 1 ? 'not-published' : 'published-durability-incomplete');
     assert.equal(await exists(f.lock), false);
     assert.deepEqual(await contents(f.staging), []);
-    await previous(result.snapshotId ? [result.snapshotId] : []);
+    if (result.snapshotId) publishedIds.push(result.snapshotId);
+    await previous(publishedIds);
   }
 });
