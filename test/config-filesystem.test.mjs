@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { link, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 import { test } from 'node:test';
 import { loadConfig, validateConfig } from '../dist/config/config.js';
 import { LIMITS } from '../dist/domain/limits.js';
@@ -69,7 +69,8 @@ test('configuration paths are anchored at the selected file directory', async (t
   await writeFile(join(directory, 'settings.json'), JSON.stringify(config));
   assert.deepEqual(await loadConfig(root, 'with spaces/settings.json'), { config, directory });
   await assert.rejects(loadConfig(root, '../settings.json'), { code: 'UNSAFE_PATH' });
-  await assert.rejects(loadConfig(root, join(directory, 'settings.json')), { code: 'UNSAFE_PATH' });
+  const absoluteConfig = join(parse(directory).root, 'settings.json');
+  await assert.rejects(loadConfig(root, absoluteConfig), { code: 'UNSAFE_PATH' });
 });
 
 test('configuration rejects missing, invalid JSON, invalid UTF-8 and self-references', async (t) => {

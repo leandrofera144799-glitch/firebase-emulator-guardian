@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const cli = fileURLToPath(new URL('../dist/cli/bin.js', import.meta.url));
-const preload = fileURLToPath(new URL('../docs/g3/recovery-faults.mjs', import.meta.url));
+const preload = new URL('../docs/g3/recovery-faults.mjs', import.meta.url).href;
 const envelope = await readFile(new URL('./fixtures/firebase-export-metadata.json', import.meta.url));
 const snapshotId = '20261221T140500Z-27d5ea2a16b64f8a';
 const payload = Buffer.from('synthetic recovery data');
