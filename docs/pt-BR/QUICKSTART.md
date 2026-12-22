@@ -1,9 +1,22 @@
 # Guia rápido em português
 
-Use um checkout revisado e Node.js 24.22.3. No Linux, a execução local foi
+A candidata privada é `0.1.0-preview.1`. Confira o SHA-256 do tarball
+`firebase-emulator-guardian-0.1.0-preview.1.tgz` com o manifesto da entrega.
+Para instalar offline em prefixo descartável no Linux:
+
+~~~sh
+tarball="$(pwd)/firebase-emulator-guardian-0.1.0-preview.1.tgz"
+grep '  firebase-emulator-guardian-0.1.0-preview.1.tgz$' SHA256SUMS.txt | sha256sum -c -
+prefix="$(mktemp -d)"
+npm install --prefix "$prefix" --offline --ignore-scripts --no-audit --no-fund "$tarball"
+"$prefix/node_modules/.bin/firebase-emulator-guardian" --version
+~~~
+
+Use o shim instalado e o `examples/synthetic/setup.mjs` do pacote para
+repetir o fluxo abaixo. Em um checkout revisado, use Node.js 24.22.3. No Linux, a execução local foi
 validada com npm 11.19.1. O exemplo usa bytes sintéticos. Para exportações
 reais em uma plataforma qualificada, use Firebase CLI 16.0.1, o artefato
-oficial do Firestore Emulator 1.23.0 e Java 25.
+oficial do Firestore Emulator 1.23.0 e Java 25. A evidência Windows é histórica; a candidata ainda aguarda homologação local.
 
 ~~~sh
 npm ci --ignore-scripts
@@ -33,5 +46,5 @@ Com `--json`, consulte `exitCode` e `diagnostic.code`.
 O backup no Windows pode retornar IO_FAILED/6 com um `snapshotId` publicado
 e durabilidade incompleta. Inspecione o ID antes de qualquer nova tentativa.
 Se aparecer `inspection-required`, pause, preserve o store e siga o
-[procedimento de recuperação](../g3-r1/LEASE-RECOVERY-PROCEDURE.md).
-[Matriz de compatibilidade](../g3-r1/COMPATIBILITY-MATRIX.md)
+[procedimento de recuperação](../g3-r2/LEASE-RECOVERY-PROCEDURE.md).
+[Matriz de compatibilidade](../g3-r2/COMPATIBILITY-MATRIX.md)

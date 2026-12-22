@@ -17,3 +17,25 @@ After preview opening, feedback on first use, diagnostics and safe recovery
 is especially welcome. Use synthetic bytes and sanitized outputs, and keep
 private snapshots, tokens, credentials and absolute home paths out of issues.
 [Security reporting](SECURITY.md)
+
+## Code and triage
+
+- `src/cli/` handles arguments, command dispatch and responses.
+- `src/store/` controls observed state, publication, copying and recovery.
+- `src/domain/` and `src/config/` validate manifests, versions and settings.
+- `test/` contains the official suite. `regression/` separates producer
+  exercises and independently authored evidence. `examples/synthetic/`
+  provides the offline fixture generator.
+
+A triage example is a failed `verify` with an invalid snapshot ID. Run the
+synthetic setup, issue `verify --config=guardian.json --snapshot=invalid`
+and record `UNSAFE_PATH/2`. For a suspected recovery issue, use a new
+synthetic workspace, record phase and exit status, and preserve the
+source and destination. A maintainer then reproduces on the exact
+revision and filesystem, records scope and outcome, and links a case
+or documents why it could not be reproduced.
+
+After opening, route reproducible failures to Bug report, platform runs to
+Compatibility and proposals to Ideas. Triage security privately. Discuss
+support scope in the issue and promote a platform only after the exact
+tarball and relevant tests pass. [Code of conduct](CODE_OF_CONDUCT.md)

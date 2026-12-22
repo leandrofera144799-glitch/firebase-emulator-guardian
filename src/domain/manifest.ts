@@ -1,5 +1,6 @@
 import { GuardianError } from './errors.ts';
 import { FIREBASE_FORMAT, requireFirebaseVersions } from './firebase-format.ts';
+import { guardianVersionPattern } from './guardian-version.ts';
 import { validateInventory, type InventoryEntry } from './inventory.ts';
 import { boundedJson } from './json.ts';
 import { LIMITS } from './limits.ts';
@@ -51,7 +52,7 @@ function validateProducer(value: unknown): SnapshotManifestV1['producer'] {
   );
   requireFirebaseVersions(producer.firebaseCliVersion, producer.firestoreEmulatorVersion, invalid);
   return {
-    guardianVersion: version(producer.guardianVersion, /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/),
+    guardianVersion: version(producer.guardianVersion, guardianVersionPattern),
     nodeVersion: version(producer.nodeVersion, /^(?:24|26)\.\d+\.\d+$/),
     javaVersion: version(producer.javaVersion, /^25(?:\.\d+){0,3}(?:\+\d+)?$/),
     firebaseCliVersion: FIREBASE_FORMAT.cliVersion,

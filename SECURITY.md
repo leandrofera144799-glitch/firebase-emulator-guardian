@@ -13,3 +13,8 @@ security details out of public issues. Send the affected revision, a minimal
 synthetic reproduction, platform and impact. Coordinate public disclosure
 with the maintainer after review. Enable and confirm the intended private
 reporting channel before launch. [Repository security page](https://github.com/leandrofera144799-glitch/firebase-emulator-guardian/security)
+
+For `0.1.0-preview.1` support evidence is limited to the synthetic Linux
+reference environment in the [compatibility matrix](docs/g3-r2/COMPATIBILITY-MATRIX.md).
+Native and other-platform results need separate qualification.
+[Owner actions for private intake](docs/g3-r2/SECURITY-CHANNEL-OWNER-ACTIONS.md)

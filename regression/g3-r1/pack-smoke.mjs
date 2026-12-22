@@ -24,11 +24,11 @@ try {
   const [packed] = JSON.parse(npmCall(['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', scratch]));
   const names = packed.files.map(({ path }) => path);
   for (const expected of ['LICENSE', 'README.md', 'package.json', 'dist/cli/bin.js',
-    'examples/synthetic/setup.mjs', 'docs/g3-r1/LEASE-RECOVERY-PROCEDURE.md',
-    'docs/g3-r1/COMPATIBILITY-MATRIX.md', 'docs/g3-r1/PREVIEW-NOTES.md', 'docs/pt-BR/QUICKSTART.md']) {
+    'examples/synthetic/setup.mjs', 'docs/g3-r2/LEASE-RECOVERY-PROCEDURE.md',
+    'docs/g3-r2/COMPATIBILITY-MATRIX.md', 'docs/g3-r2/RELEASE-READINESS.md', 'docs/pt-BR/QUICKSTART.md']) {
     assert.ok(names.includes(expected), expected);
   }
-  assert.ok(names.every((name) => /^(LICENSE|README\.md|CONTRIBUTING\.md|SECURITY\.md|package\.json|dist\/[\w/-]+\.js|docs\/[\w/.-]+\.md|examples\/synthetic\/setup\.mjs)$/.test(name)));
+  assert.ok(names.every((name) => /^(LICENSE|README\.md|CONTRIBUTING\.md|SECURITY\.md|CODE_OF_CONDUCT\.md|CHANGELOG\.md|package\.json|dist\/[\w/-]+\.js|docs\/[\w/.-]+\.(?:md|csv)|examples\/synthetic\/setup\.mjs)$/.test(name)));
   const prefix = join(scratch, 'installed');
   npmCall(['install', '--prefix', prefix, '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(scratch, packed.filename)]);
   const modules = join(prefix, 'node_modules');
@@ -36,8 +36,8 @@ try {
   const metadata = JSON.parse(await readFile(join(local, 'package.json'), 'utf8'));
   assert.equal(metadata.private, true);
   assert.equal(metadata.license, 'MIT');
-  assert.equal(metadata.version, '0.1.0');
-  assert.equal(metadata.engines.node, '24.x || 26.x');
+  assert.equal(metadata.version, '0.1.0-preview.1');
+  assert.equal(metadata.engines.node, '24.x');
   assert.deepEqual(metadata.dependencies ?? {}, {});
   const bin = join(local, metadata.bin[packed.name]);
   assert.match(await readFile(bin, 'utf8'), /^#!\/usr\/bin\/env node/);

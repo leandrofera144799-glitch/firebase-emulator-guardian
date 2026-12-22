@@ -1,0 +1,18 @@
+# Cobertura substituta G3E-04
+
+**Suficiente no recorte técnico de Linux x86-64, overlayfs, Node 24.22.3 e fixtures sintéticas**, condicionada à ratificação documental pelo proprietário. Os resultados históricos de 56, 84 e 15 permanecem distintos. O conjunto de 56, os scripts da G3-E e a correspondência verificável por identidade continuam BLOCKED. O número de execuções atuais serve apenas para inventário.
+
+| Requisito ou risco | Evidência executada nesta revisão | Lacuna ou limite |
+| --- | --- | --- |
+| Projeto demo, CLI, contrato de saída, caminhos e configuração | Suíte oficial `cli*`, `r2-contracts`, `config-filesystem`, testes operacionais · probe P01 · I01/I03/I05 · pacote e guias | Teste de entrada e saída sintética. Sem aplicação externa ou upstream real. |
+| Guarda da geração e manifesto V1, inventário, SHA-256 e layout nativo | Suíte de manifesto, metadados, store e diagnósticos · P01 · I01/I03/I08/I12 e demais invariantes por teste | Bytes estruturais exercitam o parser. Compatibilidade do importador depende de cold import e leitura real. |
+| Confinamento, temporalidade, links, colisões e terceiros | Testes de caminhos, publicação, verificação e observações temporais · I01/I11/I13–I17/I21–I24 | Identidade por observações locais em raiz privada. Junctions, aliases NTFS específicos e filesystems de rede seguem NOT_RUN. |
+| Cópia independente e confirmação de exposição | Suíte G3 · P01 · seis LR · I01/I03/I07–I12/I21–I24 | Observações sequenciais sem isolamento atômico de todo o namespace. Integridade confirmada no instante do ensaio. |
+| Durabilidade estrita e publicação incerta | Testes de store e CLI operacional · P02 (EPERM, EACCES, EIO pré e pós publicação), P04 (sync e rename reais em Linux) | Ensaios de syscall e de falha injetada. Durabilidade NTFS integral FAIL histórico. Queda real de energia NOT_RUN. |
+| Lease concorrente, estado órfão e liberação incerta | Suíte de store/CLI e G3 · seis LR · I03/I04/I06–I08/I13/I17/I26/I27 | Quarentena somente em fixture quiescente com registro contemporâneo de identidade e owner. Ocorrência comum sem prova fica pausada. |
+| Erro antes e depois do rename, cancelamento, falha composta e perda de saída | Suíte operacional, pipe e G3 · I02–I07/I18–I20/I25 | SIGKILL de processo testado em Linux. I19/I20 acionam o handler de SIGTERM sinteticamente. Console Windows e queda física NOT_RUN. |
+| Entrada externa e empacotamento | P03 (preload ESM com path Windows sintético e file URL), pacote do produtor, pacote independente e guias | A passagem por ESM em Linux não valida launcher Windows. Empacotamento privado medido, sem versão publicada. |
+| Acervo histórico e rastreabilidade | PR nº 6, dois manifestos G3 recuperados, 147 registros conferidos em Git, ZIP G2 autenticado e reconciliador recuperado | 44/44 + 12/12 do PR nº 6, 84 + 15 da G3-E são resultados históricos. Sem correspondência caso a caso ou reexecução desses acervos. |
+| Plataforma nativa e qualificação real | Documentação canônica Windows e gates no handoff | BLOCKED Linux nativo histórico. NTFS integral FAIL histórico. Caminho Unicode nativo aberto. Windows/macOS/Node 26 NOT_RUN. |
+
+A substituição cobre a regressão das fases observáveis e das invariantes da candidata. Resultados físicos, identidade documental e autorização operacional são gates próprios. A mesma suíte oficial da G3 e os mesmos binários compilados reduzem risco de diferença R1, enquanto os ensaios independentes exercitam cenários e oráculos próprios. [Oficial, por caso](resultados/oficial-por-teste.tsv) · [LR e probes](resultados/pre-existente.log) · [Novos casos](resultados/independentes.tap)
