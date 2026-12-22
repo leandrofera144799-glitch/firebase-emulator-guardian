@@ -1,6 +1,6 @@
 # Guia rápido em português
 
-A candidata privada é `0.1.0-preview.1`. Confira o SHA-256 do tarball
+A candidata publicável é `0.1.0-preview.1`. Confira o SHA-256 do tarball
 `firebase-emulator-guardian-0.1.0-preview.1.tgz` com o manifesto da entrega.
 Para instalar offline em prefixo descartável no Linux:
 
@@ -47,4 +47,18 @@ O backup no Windows pode retornar IO_FAILED/6 com um `snapshotId` publicado
 e durabilidade incompleta. Inspecione o ID antes de qualquer nova tentativa.
 Se aparecer `inspection-required`, pause, preserve o store e siga o
 [procedimento de recuperação](../g3-r2/LEASE-RECOVERY-PROCEDURE.md).
-[Matriz de compatibilidade](../g3-r2/COMPATIBILITY-MATRIX.md)
+[Matriz de compatibilidade](../g3-r3/COMPATIBILITY-MATRIX.md)
+
+## Compatibilidade ao voltar para a R1
+
+A R2 e sucessoras compatíveis leem manifestos V1 estáveis e previews
+numeradas. A R1 rejeita manifestos preview com `MANIFEST_INVALID/3`. Em
+um store misto, `list` falha por inteiro, sem resultado parcial. A R1 ainda
+consegue verificar ou restaurar um ID estável conhecido e acrescentar uma
+geração estável quando a lease permite. Uma restauração preview rejeitada
+fica em `not-prepared`, preserva a geração e respeita o contrato da lease.
+
+Registre IDs estáveis antes da atualização. Use um leitor compatível no
+store misto e prefira um store separado para operar novamente na R1.
+Preserve os manifestos, as gerações e as leases durante a inspeção.
+[Matriz de downgrade](../g3-r3/DOWNGRADE-COMPATIBILITY.md)

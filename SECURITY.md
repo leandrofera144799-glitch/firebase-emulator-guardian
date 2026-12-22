@@ -1,6 +1,6 @@
 # Security reporting
 
-This private preview candidate has no released supported version.
+This publication candidate has no released supported version.
 The security boundary is a private canonical workspace with trusted
 ancestors and cooperating clients. Real Firestore data can contain secrets.
 Keep snapshots, owner tokens, credentials and identifying filesystem paths
@@ -15,6 +15,6 @@ with the maintainer after review. Enable and confirm the intended private
 reporting channel before launch. [Repository security page](https://github.com/leandrofera144799-glitch/firebase-emulator-guardian/security)
 
 For `0.1.0-preview.1` support evidence is limited to the synthetic Linux
-reference environment in the [compatibility matrix](docs/g3-r2/COMPATIBILITY-MATRIX.md).
+reference environment in the [compatibility matrix](docs/g3-r3/COMPATIBILITY-MATRIX.md).
 Native and other-platform results need separate qualification.
-[Owner actions for private intake](docs/g3-r2/SECURITY-CHANNEL-OWNER-ACTIONS.md)
+[Owner actions for private intake](docs/g3-r3/SECURITY-CHANNEL-OWNER-ACTIONS.md)

@@ -6,9 +6,9 @@ directory. A successful preparation confirms the copy against its manifest
 and confirms lease release. Native import, readback and durability are
 separate results.
 
-This is the private distribution candidate `0.1.0-preview.1`. Firebase Emulator Guardian is
+This is the publication candidate `0.1.0-preview.1`. Firebase Emulator Guardian is
 independent of Google and Firebase and uses the MIT license.
-[Preview notes](docs/g3-r2/RELEASE-READINESS.md) · [Compatibility](docs/g3-r2/COMPATIBILITY-MATRIX.md) · [Quickstart em português](docs/pt-BR/QUICKSTART.md)
+[Preview notes](docs/g3-r3/RELEASE-READINESS.md) · [Compatibility](docs/g3-r3/COMPATIBILITY-MATRIX.md) · [Quickstart em português](docs/pt-BR/QUICKSTART.md)
 
 ## Install the reviewed tarball offline
 
@@ -28,8 +28,7 @@ node "$installed/examples/synthetic/setup.mjs"
 ~~~
 
 Expected version is `0.1.0-preview.1`. Use the printed workspace and the
-installed shim for the synthetic workflow. The tarball stays private and
-has zero runtime dependencies.
+installed shim for the synthetic workflow. The reviewed tarball has zero runtime dependencies. The first public release awaits separate owner authorization.
 
 ## Install and build from a reviewed checkout
 
@@ -68,7 +67,7 @@ node "$guardian" list --config=guardian.json --json
 Copy the observed snapshot ID from backup or list into the variable below.
 Under Windows policy A, backup may return IO_FAILED/6 with a confirmed
 published ID and incomplete durability. Inspect and verify that ID
-explicitly. [Compatibility](docs/g3-r2/COMPATIBILITY-MATRIX.md)
+explicitly. [Compatibility](docs/g3-r3/COMPATIBILITY-MATRIX.md)
 
 ~~~sh
 snapshot='paste-the-snapshot-id'
@@ -85,6 +84,21 @@ for a JSON envelope with `exitCode: 2` and `diagnostic.code: "UNSAFE_PATH"`.
 If recovery reports `inspection-required` or the response is lost, preserve
 the original store and disposable reservation, and follow the
 [lease recovery procedure](docs/g3-r2/LEASE-RECOVERY-PROCEDURE.md).
+
+## Version compatibility and downgrade
+
+R2 and compatible successors read V1 manifests from stable releases and
+numbered previews. R1 rejects a preview manifest with `MANIFEST_INVALID/3`.
+On a mixed store R1 rejects the complete listing and returns no partial
+list. R1 can still verify and restore a known stable ID, and it can append
+a stable generation if the lease permits. A rejected preview restore
+stays `not-prepared`. The preview generation is preserved, and the lease
+follows the existing acquisition, rejection and release contracts.
+
+Record stable snapshot IDs before upgrading. Use a compatible reader on a
+mixed store, and use a separate store for routine R1 work after downgrading.
+Keep manifests, generations and leases intact during inspection.
+[Downgrade compatibility](docs/g3-r3/DOWNGRADE-COMPATIBILITY.md)
 
 ## Contribute
 

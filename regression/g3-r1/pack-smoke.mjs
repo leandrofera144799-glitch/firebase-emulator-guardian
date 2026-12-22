@@ -25,7 +25,7 @@ try {
   const names = packed.files.map(({ path }) => path);
   for (const expected of ['LICENSE', 'README.md', 'package.json', 'dist/cli/bin.js',
     'examples/synthetic/setup.mjs', 'docs/g3-r2/LEASE-RECOVERY-PROCEDURE.md',
-    'docs/g3-r2/COMPATIBILITY-MATRIX.md', 'docs/g3-r2/RELEASE-READINESS.md', 'docs/pt-BR/QUICKSTART.md']) {
+    'docs/g3-r3/COMPATIBILITY-MATRIX.md', 'docs/g3-r3/RELEASE-READINESS.md', 'docs/g3-r3/DOWNGRADE-COMPATIBILITY.md', 'docs/pt-BR/QUICKSTART.md']) {
     assert.ok(names.includes(expected), expected);
   }
   assert.ok(names.every((name) => /^(LICENSE|README\.md|CONTRIBUTING\.md|SECURITY\.md|CODE_OF_CONDUCT\.md|CHANGELOG\.md|package\.json|dist\/[\w/-]+\.js|docs\/[\w/.-]+\.(?:md|csv)|examples\/synthetic\/setup\.mjs)$/.test(name)));
@@ -34,7 +34,10 @@ try {
   const modules = join(prefix, 'node_modules');
   const local = join(modules, packed.name);
   const metadata = JSON.parse(await readFile(join(local, 'package.json'), 'utf8'));
-  assert.equal(metadata.private, true);
+  assert.equal(Object.hasOwn(metadata, 'private'), false);
+  assert.deepEqual(metadata.publishConfig, { access: 'public', tag: 'preview' });
+  assert.equal(metadata.name, 'firebase-emulator-guardian');
+  assert.deepEqual(metadata.bin, { 'firebase-emulator-guardian': './dist/cli/bin.js' });
   assert.equal(metadata.license, 'MIT');
   assert.equal(metadata.version, '0.1.0-preview.1');
   assert.equal(metadata.engines.node, '24.x');

@@ -1,0 +1,19 @@
+id	origem	caso	fonte	linha	comando	estado	evidencia
+V01	independente novo G3-E-R2	package, real CLI, and written preview manifest agree	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V02	independente novo G3-E-R2	R2 verifies and restores the actual r1 generation	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V03	independente novo G3-E-R2	R2 verifies and restores the actual r2 generation	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V04	independente novo G3-E-R2	R2 lists both generations with the structural-only contract	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V05	independente novo G3-E-R2	R1 rejects the preview and whole mixed listing in both output modes	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V06	independente novo G3-E-R2	R1 still verifies and restores a known stable ID in a mixed store	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V07	independente novo G3-E-R2	downgrade backup appends a stable generation without repairing or replacing anything	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V08	independente novo G3-E-R2	return to R2 and append preview in the mixed store	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V09	independente novo G3-E-R2	downgrade and R2 preserve the occupied fixture lease	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V10	independente novo G3-E-R2	downgrade and R2 preserve the unconfirmed fixture lease	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V11	independente novo G3-E-R2	R1 and R2 accept the same canonical stable inputs including 64 bytes	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V12	independente novo G3-E-R2	preview syntax accepts numeric counter zero and large canonical strings without coercion	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V13	independente novo G3-E-R2	rejects each malformed value or type through the real serialized manifest parser	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V14	independente novo G3-E-R2	V1 field, whole manifest and diagnostic precedence limits are enforced	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V15	independente novo G3-E-R2	CLI diagnostics reject malformed and oversized stored producer version with no mutation	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V16	independente novo G3-E-R2	both versions of accepted producer metadata still require payload hashes	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V17	independente novo G3-E-R2	CLI and manifest use the same syntax but CLI metadata lacks the existing field length limit	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
+V18	independente novo G3-E-R2	R1 already differed on package metadata versus its manifest size and canonical syntax	scripts/versoes.test.mjs		node --test --test-reporter=tap scripts/versoes.test.mjs	PASS	resultados/versoes.tap
