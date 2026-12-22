@@ -50,3 +50,32 @@ relacionados. Registre o estado, o código de saída e os IDs retornados para
 inspeção pelo proprietário. Uma publicação confirmada pode ter deixado uma
 geração visível mesmo quando o código de saída indica falha operacional.
 [Saída JSON e códigos](JSON-OUTPUT.md) · [Modos de falha](FAILURE-MODEL.md)
+
+## Publicação e importação nativa no Windows
+
+No Windows, o Guardian sincroniza os arquivos do snapshot e o manifesto.
+Quando o rename termina e a lease é liberada, retorna
+`published-durability-incomplete`, `IO_FAILED` (exit 6) e o
+`snapshotId` publicado. Sem confirmação da sincronização dos diretórios
+no Windows, a geração pode estar visível com durabilidade incompleta.
+No Linux testado, o exit 0 do backup exige a sincronização de diretórios
+antes e depois do rename e a liberação bem-sucedida da lease.
+A sincronização bem-sucedida reflete o resultado da operação no filesystem.
+A sobrevivência a uma perda real de energia exige homologação separada.
+
+Após exit 6 com ID publicado, preserve a exportação e o store. Leia os
+campos de publicação, durabilidade e problemas do resultado. Use `doctor`
+e, com o store sem escritores e a lease liberada, use `list` e
+`verify --snapshot=<id-publicado>`. A verificação confirma a integridade
+atual em relação ao manifesto. Se a publicação ou a liberação da lease
+estiver incerta, preserve os artefatos para inspeção pelo proprietário
+antes de prosseguir. Evite repetir o backup como etapa de recuperação.
+
+Para importação a frio no Firestore nativo nas versões Windows testadas
+pelo proprietário, use cópia descartável cujo caminho completo até a
+exportação seja ASCII. Caminhos ASCII com espaços funcionaram quando
+passados como um único argumento. O proprietário observou dados Unicode
+íntegros nos documentos e falha de importação nativa com `Ω` no caminho.
+A gramática ASCII portátil do Guardian para referências relativas de
+arquivos é uma restrição distinta. Homologue a importação e a leitura de
+confirmação nativas separadamente da verificação pelo Guardian.

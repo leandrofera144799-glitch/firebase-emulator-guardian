@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
+import { copyFile, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const bin = fileURLToPath(new URL('../dist/cli/bin.js', import.meta.url));
-const faultModule = fileURLToPath(new URL('../docs/g2-d/cli-faults.mjs', import.meta.url));
+const faultModule = new URL('../docs/g2-d/cli-faults.mjs', import.meta.url);
 const pipeHelper = fileURLToPath(new URL('./fixtures/closed-pipe.py', import.meta.url));
 const envelope = await readFile(new URL('./fixtures/firebase-export-metadata.json', import.meta.url));
 const snapshotId = '20000101T000000Z-0000000000000000';
@@ -34,11 +34,11 @@ async function fixture(t, backupRoot = 'store') {
   }
   await writeFile(path('firebase.json'), '{}');
   await configure(backupRoot);
-  function run(command, compound = false, close) {
-    const args = [...(compound ? ['--import', faultModule] : []), bin, ...command];
+  function run(command, preload, close) {
+    const args = [...(preload ? ['--import', preload.href] : []), bin, ...command];
     const options = {
       cwd: root, encoding: 'utf8', timeout: 12000,
-      env: { ...process.env, GUARDIAN_TEST_SCENARIO: compound ? 'release-eacces' : '' },
+      env: { ...process.env, GUARDIAN_TEST_SCENARIO: preload ? 'release-eacces' : '' },
     };
     const result = close ? spawnSync('python3', [pipeHelper, close, process.execPath, ...args], options)
       : spawnSync(process.execPath, args, options);
@@ -105,8 +105,21 @@ test('G2-D-R2 F01 permits spaced nested configs, sources and store paths outside
   assert.equal(json(f.run([...args, '--dry-run'])).result.preconditions, 'observed');
   assert.deepEqual(await observe(f.root), before);
   const real = json(f.run(args));
-  assert.equal(real.exitCode, 0);
-  assert.equal(real.result.status, 'published');
+  assert.equal(real.result.publication, 'published');
+  if (process.platform === 'win32') {
+    assert.equal(real.exitCode, 6);
+    assert.equal(real.diagnostic.code, 'IO_FAILED');
+    assert.equal(real.result.status, 'published-durability-incomplete');
+    assert.equal(real.result.durability, 'incomplete');
+    assert.deepEqual(real.result.issues,
+      [{ step: 'post-directory-sync', code: 'IO_FAILED', detail: 'directory-sync-unavailable' }]);
+  } else {
+    assert.equal(real.exitCode, 0);
+    assert.equal(real.result.status, 'published');
+    assert.equal(real.result.durability, 'confirmed');
+  }
+  assert.deepEqual((await readdir(f.path('workspace configuration/recovery archives/local store'))).sort(),
+    ['snapshots', 'staging']);
   assert.deepEqual(await readdir(f.path('workspace configuration/recovery archives/local store/snapshots')), [real.result.snapshotId]);
 });
 
@@ -156,7 +169,7 @@ for (const [args, primary] of [[verifyArgs, 'SNAPSHOT_MISSING'], [['list', confi
     for (const jsonMode of [false, true]) {
       const f = await fixture(t);
       if (args[0] === 'list') await mkdir(f.path('store/snapshots', snapshotId), { recursive: true, mode: 0o700 });
-      const out = f.run([...args, ...(jsonMode ? ['--json'] : [])], true);
+      const out = f.run([...args, ...(jsonMode ? ['--json'] : [])], faultModule);
       if (jsonMode) {
         assert.equal(out.code, 4);
         assert.deepEqual(json(out).diagnostic, compoundDiagnostic(primary));
@@ -168,6 +181,16 @@ for (const [args, primary] of [[verifyArgs, 'SNAPSHOT_MISSING'], [['list', confi
   });
 }
 
+test('G2-E-R1 preloads the fault module from a file URL containing escaped characters', async (t) => {
+  const f = await fixture(t);
+  const localPath = f.path('fault preload #% Ω.mjs');
+  await copyFile(faultModule, localPath);
+  const out = f.run([...verifyArgs, '--json'], pathToFileURL(localPath));
+  assert.equal(out.code, 4);
+  assert.deepEqual(json(out).diagnostic, compoundDiagnostic('SNAPSHOT_MISSING'));
+  assert.deepEqual(await readdir(f.path('store/.lock')), ['owner']);
+});
+
 test('G2-D-R2 F02 preserves exit 6 for a failed compound diagnostic write', { skip: process.platform === 'win32' }, async (t) => {
   for (const [closed, args, expected] of [
     ['stderr', verifyArgs, ''],
@@ -175,14 +198,14 @@ test('G2-D-R2 F02 preserves exit 6 for a failed compound diagnostic write', { sk
     ['both', [...verifyArgs, '--json'], ''],
   ]) {
     const f = await fixture(t);
-    assert.deepEqual(f.run(args, true, closed), { code: 6, stdout: '', stderr: expected });
+    assert.deepEqual(f.run(args, faultModule, closed), { code: 6, stdout: '', stderr: expected });
     assert.deepEqual(await readdir(f.path('store/.lock')), ['owner']);
   }
 });
 
 test('G2-D-R2 F02 does not repeat a completed backup on EPIPE', { skip: process.platform === 'win32' }, async (t) => {
   const f = await fixture(t);
-  assert.deepEqual(f.run([...backupArgs, '--json'], false, 'stdout'), { code: 6, stdout: '', stderr: ioDiagnostic });
+  assert.deepEqual(f.run([...backupArgs, '--json'], undefined, 'stdout'), { code: 6, stdout: '', stderr: ioDiagnostic });
   assert.equal((await readdir(f.path('store/snapshots'))).length, 1);
   assert.deepEqual(await readdir(f.path('store/staging')), []);
   assert.deepEqual((await readdir(f.path('store'))).sort(), ['snapshots', 'staging']);

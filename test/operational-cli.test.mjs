@@ -13,7 +13,7 @@ import { acquireStoreLock } from '../dist/store/lock.js';
 import { prepareRestore } from '../dist/store/snapshot-store.js';
 
 const bin = fileURLToPath(new URL('../dist/cli/bin.js', import.meta.url));
-const faultModule = fileURLToPath(new URL('../docs/g2-d/cli-faults.mjs', import.meta.url));
+const faultModule = new URL('../docs/g2-d/cli-faults.mjs', import.meta.url).href;
 const pipeFixture = fileURLToPath(new URL('./fixtures/closed-pipe.py', import.meta.url));
 const envelope = await readFile(new URL('./fixtures/firebase-export-metadata.json', import.meta.url));
 const absentId = '20000101T000000Z-0000000000000000';
@@ -70,11 +70,25 @@ async function fixture(t) {
   return { path, invoke, json, backup, backupArgs, snapshot, restore, list, missing, cwd };
 }
 
-async function published(f) {
-  const outcome = f.backup();
-  assert.equal(outcome.exitCode, 0);
-  assert.equal(outcome.result.status, 'published');
+function assertPublished(outcome) {
+  assert.equal(outcome.result.publication, 'published');
+  if (process.platform === 'win32') {
+    assert.equal(outcome.exitCode, 6);
+    assert.equal(outcome.diagnostic.code, 'IO_FAILED');
+    assert.equal(outcome.result.status, 'published-durability-incomplete');
+    assert.equal(outcome.result.durability, 'incomplete');
+    assert.deepEqual(outcome.result.issues,
+      [{ step: 'post-directory-sync', code: 'IO_FAILED', detail: 'directory-sync-unavailable' }]);
+  } else {
+    assert.equal(outcome.exitCode, 0);
+    assert.equal(outcome.result.status, 'published');
+    assert.equal(outcome.result.durability, 'confirmed');
+  }
   return outcome.result.snapshotId;
+}
+
+async function published(f) {
+  return assertPublished(f.backup());
 }
 
 test('G2-D argument grammar, bounds and help preserve the historical envelope', async (t) => {
@@ -129,8 +143,7 @@ test('G2-D backup, multiple sorted generations, verify and independent restore c
   const f = await fixture(t);
   assert.deepEqual(f.list().result.snapshots, []);
   const out = f.backup();
-  const first = out.result.snapshotId;
-  assert.equal(out.result.durability, 'confirmed');
+  const first = assertPublished(out);
   assert.equal(out.result.provenance.java.status, 'declared');
   assert.equal(out.result.provenance.firebaseCli.status, 'verified-in-envelope');
   assert.equal(out.result.provenance.sourceQuiescence, 'declared');
